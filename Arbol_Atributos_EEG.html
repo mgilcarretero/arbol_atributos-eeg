@@ -1,0 +1,2159 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Árbol de Atributos EEG</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            padding: 30px;
+        }
+        
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+            text-align: center;
+        }
+        
+        .summary {
+            background: #f0f4ff;
+            border-left: 4px solid #667eea;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+        
+        .tree {
+            margin: 20px 0;
+        }
+        
+        .item {
+            margin: 10px 0;
+        }
+        
+        .item-header {
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+            padding: 10px;
+            background: #f8f9fa;
+            border-radius: 4px;
+            border-left: 3px solid #667eea;
+            transition: all 0.3s ease;
+            user-select: none;
+        }
+        
+        .item-header:hover {
+            background: #e8ecff;
+            transform: translateX(5px);
+        }
+        
+        .toggle {
+            width: 20px;
+            height: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 10px;
+            font-size: 14px;
+            font-weight: bold;
+            color: #667eea;
+        }
+        
+        .item-content {
+            margin-left: 30px;
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease;
+        }
+        
+        .item.expanded > .item-content {
+            max-height: 10000px;
+        }
+        
+        .item-title {
+            font-weight: 600;
+            color: #333;
+            flex: 1;
+        }
+        
+        .item-count {
+            background: #667eea;
+            color: white;
+            padding: 2px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+            margin-left: 10px;
+        }
+        
+        /* Colores por sección */
+        .perfil .item-header { border-left-color: #FF6B6B; }
+        .perfil .item-count { background: #FF6B6B; }
+        
+        .fft-8 .item-header { border-left-color: #4ECDC4; }
+        .fft-8 .item-count { background: #4ECDC4; }
+        
+        .fft-4 .item-header { border-left-color: #45B7D1; }
+        .fft-4 .item-count { background: #45B7D1; }
+        
+        .mmn .item-header { border-left-color: #FFA07A; }
+        .mmn .item-count { background: #FFA07A; }
+        
+        .p300 .item-header { border-left-color: #98D8C8; }
+        .p300 .item-count { background: #98D8C8; }
+        
+        .channel-item {
+            padding: 8px 10px;
+            margin: 5px 0;
+            background: #f8f9fa;
+            border-radius: 4px;
+            font-size: 13px;
+            border-left: 2px solid #ddd;
+        }
+        
+        .band-header {
+            font-weight: 500;
+            color: #555;
+            margin-top: 10px;
+            margin-bottom: 5px;
+            padding-left: 5px;
+            border-left: 3px solid #ddd;
+        }
+        
+        .sub-item-header {
+            background: #f0f8ff;
+            border-left-color: #4ECDC4 !important;
+        }
+        
+        .sub-item-header.norm {
+            border-left-color: #4ECDC4 !important;
+        }
+        
+        footer {
+            text-align: center;
+            margin-top: 30px;
+            color: #999;
+            font-size: 12px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🧠 Árbol de Atributos EEG</h1>
+        <p style="text-align: center; color: #666; margin-bottom: 20px;">Estructura completa de columnas desde AD hasta el final</p>
+        
+        <div class="summary">
+            <strong>📊 Resumen General:</strong><br>
+            Total de columnas EEG: <strong>796</strong> | 
+            Perfil FFT: 2 | 
+            FFT 8 canales: 144 | 
+            FFT 4 canales: 72 | 
+            MMN: 289 | 
+            P300: 289
+        </div>
+        
+                <div class="tree">
+            <!-- PERFIL FFT -->
+            <div class="item perfil">
+                <div class="item-header" onclick="toggleItem(this)">
+                    <span class="toggle">▼</span>
+                    <span class="item-title">📊 Perfil FFT</span>
+                    <span class="item-count">2</span>
+                </div>
+                <div class="item-content">
+                    <div class="channel-item">Perfil FFT</div>
+                    <div class="channel-item">Perfil_FFT_num</div>
+                </div>
+            </div>
+
+            <!-- FFT 8 CANALES -->
+            <div class="item fft-8">
+                <div class="item-header" onclick="toggleItem(this)">
+                    <span class="toggle">▼</span>
+                    <span class="item-title">📈 FFT 8 Canales (Fz, Cz, Pz, Oz, C3, P3, C4, P4)</span>
+                    <span class="item-count">144</span>
+                </div>
+                <div class="item-content">
+                    <!-- Sin Normalizar -->
+                    <div class="item" style="margin-left: 0;">
+                        <div class="item-header sub-item-header" onclick="toggleItem(this)">
+                            <span class="toggle">▼</span>
+                            <span class="item-title">🔵 Sin Normalizar</span>
+                            <span class="item-count">72</span>
+                        </div>
+                        <div class="item-content">
+                            <!-- Totales -->
+                            <div class="item" style="margin-left: 0;">
+                                <div class="item-header sub-item-header" onclick="toggleItem(this)">
+                                    <span class="toggle">▼</span>
+                                    <span class="item-title">📊 Totales</span>
+                                    <span class="item-count">8</span>
+                                </div>
+                                <div class="item-content">
+                                    <div class="channel-item">Fz FFT total</div>
+                                    <div class="channel-item">Cz FFT total</div>
+                                    <div class="channel-item">Pz FFT total</div>
+                                    <div class="channel-item">Oz FFT total</div>
+                                    <div class="channel-item">C3 FFT total</div>
+                                    <div class="channel-item">P3 FFT total</div>
+                                    <div class="channel-item">C4 FFT total</div>
+                                    <div class="channel-item">P4 FFT total</div>
+                                </div>
+                            </div>
+
+                            <!-- Absolutas por banda -->
+                            <div class="item" style="margin-left: 0;">
+                                <div class="item-header sub-item-header" onclick="toggleItem(this)">
+                                    <span class="toggle">▼</span>
+                                    <span class="item-title">📈 Absolutas por banda</span>
+                                    <span class="item-count">32</span>
+                                </div>
+                                <div class="item-content">
+                                    <div class="band-header">Delta abs (8 canales)</div>
+                                    <div class="channel-item">Fz FFT Delta abs</div>
+                                    <div class="channel-item">Cz FFT Delta abs</div>
+                                    <div class="channel-item">Pz FFT Delta abs</div>
+                                    <div class="channel-item">Oz FFT Delta abs</div>
+                                    <div class="channel-item">C3 FFT Delta abs</div>
+                                    <div class="channel-item">P3 FFT Delta abs</div>
+                                    <div class="channel-item">C4 FFT Delta abs</div>
+                                    <div class="channel-item">P4 FFT Delta abs</div>
+
+                                    <div class="band-header">Theta abs (8 canales)</div>
+                                    <div class="channel-item">Fz FFT Theta abs</div>
+                                    <div class="channel-item">Cz FFT Theta abs</div>
+                                    <div class="channel-item">Pz FFT Theta abs</div>
+                                    <div class="channel-item">Oz FFT Theta abs</div>
+                                    <div class="channel-item">C3 FFT Theta abs</div>
+                                    <div class="channel-item">P3 FFT Theta abs</div>
+                                    <div class="channel-item">C4 FFT Theta abs</div>
+                                    <div class="channel-item">P4 FFT Theta abs</div>
+
+                                    <div class="band-header">Alpha abs (8 canales)</div>
+                                    <div class="channel-item">Fz FFT Alpha abs</div>
+                                    <div class="channel-item">Cz FFT Alpha abs</div>
+                                    <div class="channel-item">Pz FFT Alpha abs</div>
+                                    <div class="channel-item">Oz FFT Alpha abs</div>
+                                    <div class="channel-item">C3 FFT Alpha abs</div>
+                                    <div class="channel-item">P3 FFT Alpha abs</div>
+                                    <div class="channel-item">C4 FFT Alpha abs</div>
+                                    <div class="channel-item">P4 FFT Alpha abs</div>
+
+                                    <div class="band-header">Beta abs (8 canales)</div>
+                                    <div class="channel-item">Fz FFT Beta abs</div>
+                                    <div class="channel-item">Cz FFT Beta abs</div>
+                                    <div class="channel-item">Pz FFT Beta abs</div>
+                                    <div class="channel-item">Oz FFT Beta abs</div>
+                                    <div class="channel-item">C3 FFT Beta abs</div>
+                                    <div class="channel-item">P3 FFT Beta abs</div>
+                                    <div class="channel-item">C4 FFT Beta abs</div>
+                                    <div class="channel-item">P4 FFT Beta abs</div>
+                                </div>
+                            </div>
+
+                            <!-- Relativas por banda -->
+                            <div class="item" style="margin-left: 0;">
+                                <div class="item-header sub-item-header" onclick="toggleItem(this)">
+                                    <span class="toggle">▼</span>
+                                    <span class="item-title">📉 Relativas por banda</span>
+                                    <span class="item-count">32</span>
+                                </div>
+                                <div class="item-content">
+                                    <div class="band-header">Delta rel (8 canales)</div>
+                                    <div class="channel-item">Fz FFT Delta rel</div>
+                                    <div class="channel-item">Cz FFT Delta rel</div>
+                                    <div class="channel-item">Pz FFT Delta rel</div>
+                                    <div class="channel-item">Oz FFT Delta rel</div>
+                                    <div class="channel-item">C3 FFT Delta rel</div>
+                                    <div class="channel-item">P3 FFT Delta rel</div>
+                                    <div class="channel-item">C4 FFT Delta rel</div>
+                                    <div class="channel-item">P4 FFT Delta rel</div>
+
+                                    <div class="band-header">Theta rel (8 canales)</div>
+                                    <div class="channel-item">Fz FFT Theta rel</div>
+                                    <div class="channel-item">Cz FFT Theta rel</div>
+                                    <div class="channel-item">Pz FFT Theta rel</div>
+                                    <div class="channel-item">Oz FFT Theta rel</div>
+                                    <div class="channel-item">C3 FFT Theta rel</div>
+                                    <div class="channel-item">P3 FFT Theta rel</div>
+                                    <div class="channel-item">C4 FFT Theta rel</div>
+                                    <div class="channel-item">P4 FFT Theta rel</div>
+
+                                    <div class="band-header">Alpha rel (8 canales)</div>
+                                    <div class="channel-item">Fz FFT Alpha rel</div>
+                                    <div class="channel-item">Cz FFT Alpha rel</div>
+                                    <div class="channel-item">Pz FFT Alpha rel</div>
+                                    <div class="channel-item">Oz FFT Alpha rel</div>
+                                    <div class="channel-item">C3 FFT Alpha rel</div>
+                                    <div class="channel-item">P3 FFT Alpha rel</div>
+                                    <div class="channel-item">C4 FFT Alpha rel</div>
+                                    <div class="channel-item">P4 FFT Alpha rel</div>
+
+                                    <div class="band-header">Beta rel (8 canales)</div>
+                                    <div class="channel-item">Fz FFT Beta rel</div>
+                                    <div class="channel-item">Cz FFT Beta rel</div>
+                                    <div class="channel-item">Pz FFT Beta rel</div>
+                                    <div class="channel-item">Oz FFT Beta rel</div>
+                                    <div class="channel-item">C3 FFT Beta rel</div>
+                                    <div class="channel-item">P3 FFT Beta rel</div>
+                                    <div class="channel-item">C4 FFT Beta rel</div>
+                                    <div class="channel-item">P4 FFT Beta rel</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Normalizado -->
+                    <div class="item" style="margin-left: 0;">
+                        <div class="item-header sub-item-header norm" onclick="toggleItem(this)">
+                            <span class="toggle">▼</span>
+                            <span class="item-title">🟢 Normalizado</span>
+                            <span class="item-count">72</span>
+                        </div>
+                        <div class="item-content">
+                            <!-- Totales -->
+                            <div class="item" style="margin-left: 0;">
+                                <div class="item-header sub-item-header" onclick="toggleItem(this)">
+                                    <span class="toggle">▼</span>
+                                    <span class="item-title">📊 Totales</span>
+                                    <span class="item-count">8</span>
+                                </div>
+                                <div class="item-content">
+                                    <div class="channel-item">Fz FFT total norm</div>
+                                    <div class="channel-item">Cz FFT total norm</div>
+                                    <div class="channel-item">Pz FFT total norm</div>
+                                    <div class="channel-item">Oz FFT total norm</div>
+                                    <div class="channel-item">C3 FFT total norm</div>
+                                    <div class="channel-item">P3 FFT total norm</div>
+                                    <div class="channel-item">C4 FFT total norm</div>
+                                    <div class="channel-item">P4 FFT total norm</div>
+                                </div>
+                            </div>
+
+                            <!-- Absolutas por banda -->
+                            <div class="item" style="margin-left: 0;">
+                                <div class="item-header sub-item-header" onclick="toggleItem(this)">
+                                    <span class="toggle">▼</span>
+                                    <span class="item-title">📈 Absolutas por banda</span>
+                                    <span class="item-count">32</span>
+                                </div>
+                                <div class="item-content">
+                                    <div class="band-header">Delta abs norm (8 canales)</div>
+                                    <div class="channel-item">Fz FFT Delta abs norm</div>
+                                    <div class="channel-item">Cz FFT Delta abs norm</div>
+                                    <div class="channel-item">Pz FFT Delta abs norm</div>
+                                    <div class="channel-item">Oz FFT Delta abs norm</div>
+                                    <div class="channel-item">C3 FFT Delta abs norm</div>
+                                    <div class="channel-item">P3 FFT Delta abs norm</div>
+                                    <div class="channel-item">C4 FFT Delta abs norm</div>
+                                    <div class="channel-item">P4 FFT Delta abs norm</div>
+
+                                    <div class="band-header">Theta abs norm (8 canales)</div>
+                                    <div class="channel-item">Fz FFT Theta abs norm</div>
+                                    <div class="channel-item">Cz FFT Theta abs norm</div>
+                                    <div class="channel-item">Pz FFT Theta abs norm</div>
+                                    <div class="channel-item">Oz FFT Theta abs norm</div>
+                                    <div class="channel-item">C3 FFT Theta abs norm</div>
+                                    <div class="channel-item">P3 FFT Theta abs norm</div>
+                                    <div class="channel-item">C4 FFT Theta abs norm</div>
+                                    <div class="channel-item">P4 FFT Theta abs norm</div>
+
+                                    <div class="band-header">Alpha abs norm (8 canales)</div>
+                                    <div class="channel-item">Fz FFT Alpha abs norm</div>
+                                    <div class="channel-item">Cz FFT Alpha abs norm</div>
+                                    <div class="channel-item">Pz FFT Alpha abs norm</div>
+                                    <div class="channel-item">Oz FFT Alpha abs norm</div>
+                                    <div class="channel-item">C3 FFT Alpha abs norm</div>
+                                    <div class="channel-item">P3 FFT Alpha abs norm</div>
+                                    <div class="channel-item">C4 FFT Alpha abs norm</div>
+                                    <div class="channel-item">P4 FFT Alpha abs norm</div>
+
+                                    <div class="band-header">Beta abs norm (8 canales)</div>
+                                    <div class="channel-item">Fz FFT Beta abs norm</div>
+                                    <div class="channel-item">Cz FFT Beta abs norm</div>
+                                    <div class="channel-item">Pz FFT Beta abs norm</div>
+                                    <div class="channel-item">Oz FFT Beta abs norm</div>
+                                    <div class="channel-item">C3 FFT Beta abs norm</div>
+                                    <div class="channel-item">P3 FFT Beta abs norm</div>
+                                    <div class="channel-item">C4 FFT Beta abs norm</div>
+                                    <div class="channel-item">P4 FFT Beta abs norm</div>
+                                </div>
+                            </div>
+
+                            <!-- Relativas por banda -->
+                            <div class="item" style="margin-left: 0;">
+                                <div class="item-header sub-item-header" onclick="toggleItem(this)">
+                                    <span class="toggle">▼</span>
+                                    <span class="item-title">📉 Relativas por banda</span>
+                                    <span class="item-count">32</span>
+                                </div>
+                                <div class="item-content">
+                                    <div class="band-header">Delta rel norm (8 canales)</div>
+                                    <div class="channel-item">Fz FFT Delta rel norm</div>
+                                    <div class="channel-item">Cz FFT Delta rel norm</div>
+                                    <div class="channel-item">Pz FFT Delta rel norm</div>
+                                    <div class="channel-item">Oz FFT Delta rel norm</div>
+                                    <div class="channel-item">C3 FFT Delta rel norm</div>
+                                    <div class="channel-item">P3 FFT Delta rel norm</div>
+                                    <div class="channel-item">C4 FFT Delta rel norm</div>
+                                    <div class="channel-item">P4 FFT Delta rel norm</div>
+
+                                    <div class="band-header">Theta rel norm (8 canales)</div>
+                                    <div class="channel-item">Fz FFT Theta rel norm</div>
+                                    <div class="channel-item">Cz FFT Theta rel norm</div>
+                                    <div class="channel-item">Pz FFT Theta rel norm</div>
+                                    <div class="channel-item">Oz FFT Theta rel norm</div>
+                                    <div class="channel-item">C3 FFT Theta rel norm</div>
+                                    <div class="channel-item">P3 FFT Theta rel norm</div>
+                                    <div class="channel-item">C4 FFT Theta rel norm</div>
+                                    <div class="channel-item">P4 FFT Theta rel norm</div>
+
+                                    <div class="band-header">Alpha rel norm (8 canales)</div>
+                                    <div class="channel-item">Fz FFT Alpha rel norm</div>
+                                    <div class="channel-item">Cz FFT Alpha rel norm</div>
+                                    <div class="channel-item">Pz FFT Alpha rel norm</div>
+                                    <div class="channel-item">Oz FFT Alpha rel norm</div>
+                                    <div class="channel-item">C3 FFT Alpha rel norm</div>
+                                    <div class="channel-item">P3 FFT Alpha rel norm</div>
+                                    <div class="channel-item">C4 FFT Alpha rel norm</div>
+                                    <div class="channel-item">P4 FFT Alpha rel norm</div>
+
+                                    <div class="band-header">Beta rel norm (8 canales)</div>
+                                    <div class="channel-item">Fz FFT Beta rel norm</div>
+                                    <div class="channel-item">Cz FFT Beta rel norm</div>
+                                    <div class="channel-item">Pz FFT Beta rel norm</div>
+                                    <div class="channel-item">Oz FFT Beta rel norm</div>
+                                    <div class="channel-item">C3 FFT Beta rel norm</div>
+                                    <div class="channel-item">P3 FFT Beta rel norm</div>
+                                    <div class="channel-item">C4 FFT Beta rel norm</div>
+                                    <div class="channel-item">P4 FFT Beta rel norm</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- FFT 4 CANALES PROMEDIADOS -->
+            <div class="item fft-4">
+                <div class="item-header" onclick="toggleItem(this)">
+                    <span class="toggle">▼</span>
+                    <span class="item-title">📉 FFT 4 Canales Promediados (Fz-Cz, Pz-Oz, C3-P3, C4-P4)</span>
+                    <span class="item-count">72</span>
+                </div>
+                <div class="item-content">
+                    <!-- Sin Normalizar -->
+                    <div class="item" style="margin-left: 0;">
+                        <div class="item-header sub-item-header" onclick="toggleItem(this)">
+                            <span class="toggle">▼</span>
+                            <span class="item-title">🔵 Sin Normalizar</span>
+                            <span class="item-count">36</span>
+                        </div>
+                        <div class="item-content">
+                            <!-- Totales -->
+                            <div class="item" style="margin-left: 0;">
+                                <div class="item-header sub-item-header" onclick="toggleItem(this)">
+                                    <span class="toggle">▼</span>
+                                    <span class="item-title">📊 Totales</span>
+                                    <span class="item-count">4</span>
+                                </div>
+                                <div class="item-content">
+                                    <div class="channel-item">Fz-Cz FFT total</div>
+                                    <div class="channel-item">Pz-Oz FFT total</div>
+                                    <div class="channel-item">C3-P3 FFT total</div>
+                                    <div class="channel-item">C4-P4 FFT total</div>
+                                </div>
+                            </div>
+
+                            <!-- Absolutas por banda -->
+                            <div class="item" style="margin-left: 0;">
+                                <div class="item-header sub-item-header" onclick="toggleItem(this)">
+                                    <span class="toggle">▼</span>
+                                    <span class="item-title">📈 Absolutas por banda</span>
+                                    <span class="item-count">16</span>
+                                </div>
+                                <div class="item-content">
+                                    <div class="band-header">Delta abs (4 canales)</div>
+                                    <div class="channel-item">Fz-Cz FFT Delta abs</div>
+                                    <div class="channel-item">Pz-Oz FFT Delta abs</div>
+                                    <div class="channel-item">C3-P3 FFT Delta abs</div>
+                                    <div class="channel-item">C4-P4 FFT Delta abs</div>
+
+                                    <div class="band-header">Theta abs (4 canales)</div>
+                                    <div class="channel-item">Fz-Cz FFT Theta abs</div>
+                                    <div class="channel-item">Pz-Oz FFT Theta abs</div>
+                                    <div class="channel-item">C3-P3 FFT Theta abs</div>
+                                    <div class="channel-item">C4-P4 FFT Theta abs</div>
+
+                                    <div class="band-header">Alpha abs (4 canales)</div>
+                                    <div class="channel-item">Fz-Cz FFT Alpha abs</div>
+                                    <div class="channel-item">Pz-Oz FFT Alpha abs</div>
+                                    <div class="channel-item">C3-P3 FFT Alpha abs</div>
+                                    <div class="channel-item">C4-P4 FFT Alpha abs</div>
+
+                                    <div class="band-header">Beta abs (4 canales)</div>
+                                    <div class="channel-item">Fz-Cz FFT Beta abs</div>
+                                    <div class="channel-item">Pz-Oz FFT Beta abs</div>
+                                    <div class="channel-item">C3-P3 FFT Beta abs</div>
+                                    <div class="channel-item">C4-P4 FFT Beta abs</div>
+                                </div>
+                            </div>
+
+                            <!-- Relativas por banda -->
+                            <div class="item" style="margin-left: 0;">
+                                <div class="item-header sub-item-header" onclick="toggleItem(this)">
+                                    <span class="toggle">▼</span>
+                                    <span class="item-title">📉 Relativas por banda</span>
+                                    <span class="item-count">16</span>
+                                </div>
+                                <div class="item-content">
+                                    <div class="band-header">Delta rel (4 canales)</div>
+                                    <div class="channel-item">Fz-Cz FFT Delta rel</div>
+                                    <div class="channel-item">Pz-Oz FFT Delta rel</div>
+                                    <div class="channel-item">C3-P3 FFT Delta rel</div>
+                                    <div class="channel-item">C4-P4 FFT Delta rel</div>
+
+                                    <div class="band-header">Theta rel (4 canales)</div>
+                                    <div class="channel-item">Fz-Cz FFT Theta rel</div>
+                                    <div class="channel-item">Pz-Oz FFT Theta rel</div>
+                                    <div class="channel-item">C3-P3 FFT Theta rel</div>
+                                    <div class="channel-item">C4-P4 FFT Theta rel</div>
+
+                                    <div class="band-header">Alpha rel (4 canales)</div>
+                                    <div class="channel-item">Fz-Cz FFT Alpha rel</div>
+                                    <div class="channel-item">Pz-Oz FFT Alpha rel</div>
+                                    <div class="channel-item">C3-P3 FFT Alpha rel</div>
+                                    <div class="channel-item">C4-P4 FFT Alpha rel</div>
+
+                                    <div class="band-header">Beta rel (4 canales)</div>
+                                    <div class="channel-item">Fz-Cz FFT Beta rel</div>
+                                    <div class="channel-item">Pz-Oz FFT Beta rel</div>
+                                    <div class="channel-item">C3-P3 FFT Beta rel</div>
+                                    <div class="channel-item">C4-P4 FFT Beta rel</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Normalizado -->
+                    <div class="item" style="margin-left: 0;">
+                        <div class="item-header sub-item-header norm" onclick="toggleItem(this)">
+                            <span class="toggle">▼</span>
+                            <span class="item-title">🟢 Normalizado</span>
+                            <span class="item-count">36</span>
+                        </div>
+                        <div class="item-content">
+                            <!-- Totales -->
+                            <div class="item" style="margin-left: 0;">
+                                <div class="item-header sub-item-header" onclick="toggleItem(this)">
+                                    <span class="toggle">▼</span>
+                                    <span class="item-title">📊 Totales</span>
+                                    <span class="item-count">4</span>
+                                </div>
+                                <div class="item-content">
+                                    <div class="channel-item">Fz-Cz FFT total norm</div>
+                                    <div class="channel-item">Pz-Oz FFT total norm</div>
+                                    <div class="channel-item">C3-P3 FFT total norm</div>
+                                    <div class="channel-item">C4-P4 FFT total norm</div>
+                                </div>
+                            </div>
+
+                            <!-- Absolutas por banda -->
+                            <div class="item" style="margin-left: 0;">
+                                <div class="item-header sub-item-header" onclick="toggleItem(this)">
+                                    <span class="toggle">▼</span>
+                                    <span class="item-title">📈 Absolutas por banda</span>
+                                    <span class="item-count">16</span>
+                                </div>
+                                <div class="item-content">
+                                    <div class="band-header">Delta abs norm (4 canales)</div>
+                                    <div class="channel-item">Fz-Cz FFT Delta abs norm</div>
+                                    <div class="channel-item">Pz-Oz FFT Delta abs norm</div>
+                                    <div class="channel-item">C3-P3 FFT Delta abs norm</div>
+                                    <div class="channel-item">C4-P4 FFT Delta abs norm</div>
+
+                                    <div class="band-header">Theta abs norm (4 canales)</div>
+                                    <div class="channel-item">Fz-Cz FFT Theta abs norm</div>
+                                    <div class="channel-item">Pz-Oz FFT Theta abs norm</div>
+                                    <div class="channel-item">C3-P3 FFT Theta abs norm</div>
+                                    <div class="channel-item">C4-P4 FFT Theta abs norm</div>
+
+                                    <div class="band-header">Alpha abs norm (4 canales)</div>
+                                    <div class="channel-item">Fz-Cz FFT Alpha abs norm</div>
+                                    <div class="channel-item">Pz-Oz FFT Alpha abs norm</div>
+                                    <div class="channel-item">C3-P3 FFT Alpha abs norm</div>
+                                    <div class="channel-item">C4-P4 FFT Alpha abs norm</div>
+
+                                    <div class="band-header">Beta abs norm (4 canales)</div>
+                                    <div class="channel-item">Fz-Cz FFT Beta abs norm</div>
+                                    <div class="channel-item">Pz-Oz FFT Beta abs norm</div>
+                                    <div class="channel-item">C3-P3 FFT Beta abs norm</div>
+                                    <div class="channel-item">C4-P4 FFT Beta abs norm</div>
+                                </div>
+                            </div>
+
+                            <!-- Relativas por banda -->
+                            <div class="item" style="margin-left: 0;">
+                                <div class="item-header sub-item-header" onclick="toggleItem(this)">
+                                    <span class="toggle">▼</span>
+                                    <span class="item-title">📉 Relativas por banda</span>
+                                    <span class="item-count">16</span>
+                                </div>
+                                <div class="item-content">
+                                    <div class="band-header">Delta rel norm (4 canales)</div>
+                                    <div class="channel-item">Fz-Cz FFT Delta rel norm</div>
+                                    <div class="channel-item">Pz-Oz FFT Delta rel norm</div>
+                                    <div class="channel-item">C3-P3 FFT Delta rel norm</div>
+                                    <div class="channel-item">C4-P4 FFT Delta rel norm</div>
+
+                                    <div class="band-header">Theta rel norm (4 canales)</div>
+                                    <div class="channel-item">Fz-Cz FFT Theta rel norm</div>
+                                    <div class="channel-item">Pz-Oz FFT Theta rel norm</div>
+                                    <div class="channel-item">C3-P3 FFT Theta rel norm</div>
+                                    <div class="channel-item">C4-P4 FFT Theta rel norm</div>
+
+                                    <div class="band-header">Alpha rel norm (4 canales)</div>
+                                    <div class="channel-item">Fz-Cz FFT Alpha rel norm</div>
+                                    <div class="channel-item">Pz-Oz FFT Alpha rel norm</div>
+                                    <div class="channel-item">C3-P3 FFT Alpha rel norm</div>
+                                    <div class="channel-item">C4-P4 FFT Alpha rel norm</div>
+
+                                    <div class="band-header">Beta rel norm (4 canales)</div>
+                                    <div class="channel-item">Fz-Cz FFT Beta rel norm</div>
+                                    <div class="channel-item">Pz-Oz FFT Beta rel norm</div>
+                                    <div class="channel-item">C3-P3 FFT Beta rel norm</div>
+                                    <div class="channel-item">C4-P4 FFT Beta rel norm</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- MMN -->
+            <div class="item mmn">
+                <div class="item-header" onclick="toggleItem(this)">
+                    <span class="toggle">▼</span>
+                    <span class="item-title">🎵 MMN (Mismatch Negativity)</span>
+                    <span class="item-count">289</span>
+                </div>
+                <div class="item-content">
+                    <div class="band-header">Glosario de abreviaturas</div>
+                    <div class="channel-item" style="color: #666;">• <strong>pv</strong> = pico-valle (amplitud entre máximo y mínimo)</div>
+                    <div class="channel-item" style="color: #666;">• <strong>norm</strong> = normalizado (valores estandarizados)</div>
+                    <div class="channel-item" style="color: #666;">• <strong>ev</strong> = evocado (potencial relacionado con evento)</div>
+                    <div class="channel-item" style="color: #666;">• <strong>ind</strong> = inducido (actividad neural espontánea)</div>
+
+                    <div class="band-header">Latencia (1 columna)</div>
+                    <div class="channel-item">MMN (Lat)</div>
+
+                    <!-- Amplitudes base – 8 canales -->
+                    <div class="item" style="margin-left: 0;">
+                        <div class="item-header sub-item-header" onclick="toggleItem(this)">
+                            <span class="toggle">▼</span>
+                            <span class="item-title">📊 Amplitudes base – 8 canales</span>
+                            <span class="item-count">32</span>
+                        </div>
+                        <div class="item-content">
+                            <!-- Sin Normalizar -->
+                            <div class="item" style="margin-left: 0;">
+                                <div class="item-header sub-item-header" onclick="toggleItem(this)">
+                                    <span class="toggle">▼</span>
+                                    <span class="item-title">🔵 Sin Normalizar</span>
+                                    <span class="item-count">16</span>
+                                </div>
+                                <div class="item-content">
+                                    <div class="band-header">Básico (8 canales)</div>
+                                    <div class="channel-item">Fz MMN</div>
+                                    <div class="channel-item">Cz MMN</div>
+                                    <div class="channel-item">Pz MMN</div>
+                                    <div class="channel-item">Oz MMN</div>
+                                    <div class="channel-item">C3 MMN</div>
+                                    <div class="channel-item">P3 MMN</div>
+                                    <div class="channel-item">C4 MMN</div>
+                                    <div class="channel-item">P4 MMN</div>
+
+                                    <div class="band-header">Pico-Valle (8 canales)</div>
+                                    <div class="channel-item">Fz MMN pv</div>
+                                    <div class="channel-item">Cz MMN pv</div>
+                                    <div class="channel-item">Pz MMN pv</div>
+                                    <div class="channel-item">Oz MMN pv</div>
+                                    <div class="channel-item">C3 MMN pv</div>
+                                    <div class="channel-item">P3 MMN pv</div>
+                                    <div class="channel-item">C4 MMN pv</div>
+                                    <div class="channel-item">P4 MMN pv</div>
+                                </div>
+                            </div>
+
+                            <!-- Normalizado -->
+                            <div class="item" style="margin-left: 0;">
+                                <div class="item-header sub-item-header" onclick="toggleItem(this)">
+                                    <span class="toggle">▼</span>
+                                    <span class="item-title">🟢 Normalizado</span>
+                                    <span class="item-count">16</span>
+                                </div>
+                                <div class="item-content">
+                                    <div class="band-header">Normalizado (8 canales)</div>
+                                    <div class="channel-item">Fz MMN norm</div>
+                                    <div class="channel-item">Cz MMN norm</div>
+                                    <div class="channel-item">Pz MMN norm</div>
+                                    <div class="channel-item">Oz MMN norm</div>
+                                    <div class="channel-item">C3 MMN norm</div>
+                                    <div class="channel-item">P3 MMN norm</div>
+                                    <div class="channel-item">C4 MMN norm</div>
+                                    <div class="channel-item">P4 MMN norm</div>
+
+                                    <div class="band-header">Pico-Valle Normalizado (8 canales)</div>
+                                    <div class="channel-item">Fz MMN pv norm</div>
+                                    <div class="channel-item">Cz MMN pv norm</div>
+                                    <div class="channel-item">Pz MMN pv norm</div>
+                                    <div class="channel-item">Oz MMN pv norm</div>
+                                    <div class="channel-item">C3 MMN pv norm</div>
+                                    <div class="channel-item">P3 MMN pv norm</div>
+                                    <div class="channel-item">C4 MMN pv norm</div>
+                                    <div class="channel-item">P4 MMN pv norm</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Amplitudes base – 4 canales promediados -->
+                    <div class="item" style="margin-left: 0;">
+                        <div class="item-header sub-item-header" onclick="toggleItem(this)">
+                            <span class="toggle">▼</span>
+                            <span class="item-title">📈 Amplitudes base – 4 canales promediados</span>
+                            <span class="item-count">16</span>
+                        </div>
+                        <div class="item-content">
+                            <!-- Sin Normalizar -->
+                            <div class="item" style="margin-left: 0;">
+                                <div class="item-header sub-item-header" onclick="toggleItem(this)">
+                                    <span class="toggle">▼</span>
+                                    <span class="item-title">🔵 Sin Normalizar</span>
+                                    <span class="item-count">8</span>
+                                </div>
+                                <div class="item-content">
+                                    <div class="band-header">Básico (4 canales)</div>
+                                    <div class="channel-item">Fz-Cz MMN</div>
+                                    <div class="channel-item">Pz-Oz MMN</div>
+                                    <div class="channel-item">C3-P3 MMN</div>
+                                    <div class="channel-item">C4-P4 MMN</div>
+
+                                    <div class="band-header">Pico-Valle (4 canales)</div>
+                                    <div class="channel-item">Fz-Cz MMN pv</div>
+                                    <div class="channel-item">Pz-Oz MMN pv</div>
+                                    <div class="channel-item">C3-P3 MMN pv</div>
+                                    <div class="channel-item">C4-P4 MMN pv</div>
+                                </div>
+                            </div>
+
+                            <!-- Normalizado -->
+                            <div class="item" style="margin-left: 0;">
+                                <div class="item-header sub-item-header" onclick="toggleItem(this)">
+                                    <span class="toggle">▼</span>
+                                    <span class="item-title">🟢 Normalizado</span>
+                                    <span class="item-count">8</span>
+                                </div>
+                                <div class="item-content">
+                                    <div class="band-header">Normalizado (4 canales)</div>
+                                    <div class="channel-item">Fz-Cz MMN norm</div>
+                                    <div class="channel-item">Pz-Oz MMN norm</div>
+                                    <div class="channel-item">C3-P3 MMN norm</div>
+                                    <div class="channel-item">C4-P4 MMN norm</div>
+
+                                    <div class="band-header">Pico-Valle Normalizado (4 canales)</div>
+                                    <div class="channel-item">Fz-Cz MMN pv norm</div>
+                                    <div class="channel-item">Pz-Oz MMN pv norm</div>
+                                    <div class="channel-item">C3-P3 MMN pv norm</div>
+                                    <div class="channel-item">C4-P4 MMN pv norm</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Evocado - 8 canales -->
+                    <div class="item" style="margin-left: 0;">
+                        <div class="item-header sub-item-header" onclick="toggleItem(this)">
+                            <span class="toggle">▼</span>
+                            <span class="item-title">⚡ Evocado - 8 canales</span>
+                            <span class="item-count">80</span>
+                        </div>
+                        <div class="item-content">
+                            <!-- Sin Normalizar -->
+                            <div class="item" style="margin-left: 0;">
+                                <div class="item-header sub-item-header" onclick="toggleItem(this)">
+                                    <span class="toggle">▼</span>
+                                    <span class="item-title">🔵 Sin Normalizar</span>
+                                    <span class="item-count">40</span>
+                                </div>
+                                <div class="item-content">
+                                    <!-- Totales -->
+                                    <div class="item" style="margin-left: 0;">
+                                        <div class="item-header sub-item-header" onclick="toggleItem(this)">
+                                            <span class="toggle">▼</span>
+                                            <span class="item-title">📊 Totales</span>
+                                            <span class="item-count">8</span>
+                                        </div>
+                                        <div class="item-content">
+                                            <div class="band-header">Total ev (8 canales)</div>
+                                            <div class="channel-item">Fz MMN total ev</div>
+                                            <div class="channel-item">Cz MMN total ev</div>
+                                            <div class="channel-item">Pz MMN total ev</div>
+                                            <div class="channel-item">Oz MMN total ev</div>
+                                            <div class="channel-item">C3 MMN total ev</div>
+                                            <div class="channel-item">P3 MMN total ev</div>
+                                            <div class="channel-item">C4 MMN total ev</div>
+                                            <div class="channel-item">P4 MMN total ev</div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Absolutas por banda -->
+                                    <div class="item" style="margin-left: 0;">
+                                        <div class="item-header sub-item-header" onclick="toggleItem(this)">
+                                            <span class="toggle">▼</span>
+                                            <span class="item-title">📈 Absolutas por banda</span>
+                                            <span class="item-count">32</span>
+                                        </div>
+                                        <div class="item-content">
+                                            <div class="band-header">Delta abs ev (8 canales)</div>
+                                            <div class="channel-item">Fz MMN Delta abs ev</div>
+                                            <div class="channel-item">Cz MMN Delta abs ev</div>
+                                            <div class="channel-item">Pz MMN Delta abs ev</div>
+                                            <div class="channel-item">Oz MMN Delta abs ev</div>
+                                            <div class="channel-item">C3 MMN Delta abs ev</div>
+                                            <div class="channel-item">P3 MMN Delta abs ev</div>
+                                            <div class="channel-item">C4 MMN Delta abs ev</div>
+                                            <div class="channel-item">P4 MMN Delta abs ev</div>
+
+                                            <div class="band-header">Theta abs ev (8 canales)</div>
+                                            <div class="channel-item">Fz MMN Theta abs ev</div>
+                                            <div class="channel-item">Cz MMN Theta abs ev</div>
+                                            <div class="channel-item">Pz MMN Theta abs ev</div>
+                                            <div class="channel-item">Oz MMN Theta abs ev</div>
+                                            <div class="channel-item">C3 MMN Theta abs ev</div>
+                                            <div class="channel-item">P3 MMN Theta abs ev</div>
+                                            <div class="channel-item">C4 MMN Theta abs ev</div>
+                                            <div class="channel-item">P4 MMN Theta abs ev</div>
+
+                                            <div class="band-header">Alpha abs ev (8 canales)</div>
+                                            <div class="channel-item">Fz MMN Alpha abs ev</div>
+                                            <div class="channel-item">Cz MMN Alpha abs ev</div>
+                                            <div class="channel-item">Pz MMN Alpha abs ev</div>
+                                            <div class="channel-item">Oz MMN Alpha abs ev</div>
+                                            <div class="channel-item">C3 MMN Alpha abs ev</div>
+                                            <div class="channel-item">P3 MMN Alpha abs ev</div>
+                                            <div class="channel-item">C4 MMN Alpha abs ev</div>
+                                            <div class="channel-item">P4 MMN Alpha abs ev</div>
+
+                                            <div class="band-header">Beta abs ev (8 canales)</div>
+                                            <div class="channel-item">Fz MMN Beta abs ev</div>
+                                            <div class="channel-item">Cz MMN Beta abs ev</div>
+                                            <div class="channel-item">Pz MMN Beta abs ev</div>
+                                            <div class="channel-item">Oz MMN Beta abs ev</div>
+                                            <div class="channel-item">C3 MMN Beta abs ev</div>
+                                            <div class="channel-item">P3 MMN Beta abs ev</div>
+                                            <div class="channel-item">C4 MMN Beta abs ev</div>
+                                            <div class="channel-item">P4 MMN Beta abs ev</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Normalizado -->
+                            <div class="item" style="margin-left: 0;">
+                                <div class="item-header sub-item-header" onclick="toggleItem(this)">
+                                    <span class="toggle">▼</span>
+                                    <span class="item-title">🟢 Normalizado</span>
+                                    <span class="item-count">40</span>
+                                </div>
+                                <div class="item-content">
+                                    <!-- Totales -->
+                                    <div class="item" style="margin-left: 0;">
+                                        <div class="item-header sub-item-header" onclick="toggleItem(this)">
+                                            <span class="toggle">▼</span>
+                                            <span class="item-title">📊 Totales</span>
+                                            <span class="item-count">8</span>
+                                        </div>
+                                        <div class="item-content">
+                                            <div class="band-header">Total norm ev (8 canales)</div>
+                                            <div class="channel-item">Fz MMN total norm ev</div>
+                                            <div class="channel-item">Cz MMN total norm ev</div>
+                                            <div class="channel-item">Pz MMN total norm ev</div>
+                                            <div class="channel-item">Oz MMN total norm ev</div>
+                                            <div class="channel-item">C3 MMN total norm ev</div>
+                                            <div class="channel-item">P3 MMN total norm ev</div>
+                                            <div class="channel-item">C4 MMN total norm ev</div>
+                                            <div class="channel-item">P4 MMN total norm ev</div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Absolutas por banda -->
+                                    <div class="item" style="margin-left: 0;">
+                                        <div class="item-header sub-item-header" onclick="toggleItem(this)">
+                                            <span class="toggle">▼</span>
+                                            <span class="item-title">📈 Absolutas por banda</span>
+                                            <span class="item-count">32</span>
+                                        </div>
+                                        <div class="item-content">
+                                            <div class="band-header">Delta abs norm ev (8 canales)</div>
+                                            <div class="channel-item">Fz MMN Delta abs norm ev</div>
+                                            <div class="channel-item">Cz MMN Delta abs norm ev</div>
+                                            <div class="channel-item">Pz MMN Delta abs norm ev</div>
+                                            <div class="channel-item">Oz MMN Delta abs norm ev</div>
+                                            <div class="channel-item">C3 MMN Delta abs norm ev</div>
+                                            <div class="channel-item">P3 MMN Delta abs norm ev</div>
+                                            <div class="channel-item">C4 MMN Delta abs norm ev</div>
+                                            <div class="channel-item">P4 MMN Delta abs norm ev</div>
+
+                                            <div class="band-header">Theta abs norm ev (8 canales)</div>
+                                            <div class="channel-item">Fz MMN Theta abs norm ev</div>
+                                            <div class="channel-item">Cz MMN Theta abs norm ev</div>
+                                            <div class="channel-item">Pz MMN Theta abs norm ev</div>
+                                            <div class="channel-item">Oz MMN Theta abs norm ev</div>
+                                            <div class="channel-item">C3 MMN Theta abs norm ev</div>
+                                            <div class="channel-item">P3 MMN Theta abs norm ev</div>
+                                            <div class="channel-item">C4 MMN Theta abs norm ev</div>
+                                            <div class="channel-item">P4 MMN Theta abs norm ev</div>
+
+                                            <div class="band-header">Alpha abs norm ev (8 canales)</div>
+                                            <div class="channel-item">Fz MMN Alpha abs norm ev</div>
+                                            <div class="channel-item">Cz MMN Alpha abs norm ev</div>
+                                            <div class="channel-item">Pz MMN Alpha abs norm ev</div>
+                                            <div class="channel-item">Oz MMN Alpha abs norm ev</div>
+                                            <div class="channel-item">C3 MMN Alpha abs norm ev</div>
+                                            <div class="channel-item">P3 MMN Alpha abs norm ev</div>
+                                            <div class="channel-item">C4 MMN Alpha abs norm ev</div>
+                                            <div class="channel-item">P4 MMN Alpha abs norm ev</div>
+
+                                            <div class="band-header">Beta abs norm ev (8 canales)</div>
+                                            <div class="channel-item">Fz MMN Beta abs norm ev</div>
+                                            <div class="channel-item">Cz MMN Beta abs norm ev</div>
+                                            <div class="channel-item">Pz MMN Beta abs norm ev</div>
+                                            <div class="channel-item">Oz MMN Beta abs norm ev</div>
+                                            <div class="channel-item">C3 MMN Beta abs norm ev</div>
+                                            <div class="channel-item">P3 MMN Beta abs norm ev</div>
+                                            <div class="channel-item">C4 MMN Beta abs norm ev</div>
+                                            <div class="channel-item">P4 MMN Beta abs norm ev</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Evocado - 4 canales promediados -->
+                    <div class="item" style="margin-left: 0;">
+                        <div class="item-header sub-item-header" onclick="toggleItem(this)">
+                            <span class="toggle">▼</span>
+                            <span class="item-title">🔄 Evocado - 4 canales promediados</span>
+                            <span class="item-count">40</span>
+                        </div>
+                        <div class="item-content">
+                            <!-- Sin Normalizar -->
+                            <div class="item" style="margin-left: 0;">
+                                <div class="item-header sub-item-header" onclick="toggleItem(this)">
+                                    <span class="toggle">▼</span>
+                                    <span class="item-title">🔵 Sin Normalizar</span>
+                                    <span class="item-count">20</span>
+                                </div>
+                                <div class="item-content">
+                                    <!-- Totales -->
+                                    <div class="item" style="margin-left: 0;">
+                                        <div class="item-header sub-item-header" onclick="toggleItem(this)">
+                                            <span class="toggle">▼</span>
+                                            <span class="item-title">📊 Totales</span>
+                                            <span class="item-count">4</span>
+                                        </div>
+                                        <div class="item-content">
+                                            <div class="band-header">Total ev (4 canales)</div>
+                                            <div class="channel-item">Fz-Cz MMN total ev</div>
+                                            <div class="channel-item">Pz-Oz MMN total ev</div>
+                                            <div class="channel-item">C3-P3 MMN total ev</div>
+                                            <div class="channel-item">C4-P4 MMN total ev</div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Absolutas por banda -->
+                                    <div class="item" style="margin-left: 0;">
+                                        <div class="item-header sub-item-header" onclick="toggleItem(this)">
+                                            <span class="toggle">▼</span>
+                                            <span class="item-title">📈 Absolutas por banda</span>
+                                            <span class="item-count">16</span>
+                                        </div>
+                                        <div class="item-content">
+                                            <div class="band-header">Delta abs ev (4 canales)</div>
+                                            <div class="channel-item">Fz-Cz MMN Delta abs ev</div>
+                                            <div class="channel-item">Pz-Oz MMN Delta abs ev</div>
+                                            <div class="channel-item">C3-P3 MMN Delta abs ev</div>
+                                            <div class="channel-item">C4-P4 MMN Delta abs ev</div>
+
+                                            <div class="band-header">Theta abs ev (4 canales)</div>
+                                            <div class="channel-item">Fz-Cz MMN Theta abs ev</div>
+                                            <div class="channel-item">Pz-Oz MMN Theta abs ev</div>
+                                            <div class="channel-item">C3-P3 MMN Theta abs ev</div>
+                                            <div class="channel-item">C4-P4 MMN Theta abs ev</div>
+
+                                            <div class="band-header">Alpha abs ev (4 canales)</div>
+                                            <div class="channel-item">Fz-Cz MMN Alpha abs ev</div>
+                                            <div class="channel-item">Pz-Oz MMN Alpha abs ev</div>
+                                            <div class="channel-item">C3-P3 MMN Alpha abs ev</div>
+                                            <div class="channel-item">C4-P4 MMN Alpha abs ev</div>
+
+                                            <div class="band-header">Beta abs ev (4 canales)</div>
+                                            <div class="channel-item">Fz-Cz MMN Beta abs ev</div>
+                                            <div class="channel-item">Pz-Oz MMN Beta abs ev</div>
+                                            <div class="channel-item">C3-P3 MMN Beta abs ev</div>
+                                            <div class="channel-item">C4-P4 MMN Beta abs ev</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Normalizado -->
+                            <div class="item" style="margin-left: 0;">
+                                <div class="item-header sub-item-header" onclick="toggleItem(this)">
+                                    <span class="toggle">▼</span>
+                                    <span class="item-title">🟢 Normalizado</span>
+                                    <span class="item-count">20</span>
+                                </div>
+                                <div class="item-content">
+                                    <!-- Totales -->
+                                    <div class="item" style="margin-left: 0;">
+                                        <div class="item-header sub-item-header" onclick="toggleItem(this)">
+                                            <span class="toggle">▼</span>
+                                            <span class="item-title">📊 Totales</span>
+                                            <span class="item-count">4</span>
+                                        </div>
+                                        <div class="item-content">
+                                            <div class="band-header">Total norm ev (4 canales)</div>
+                                            <div class="channel-item">Fz-Cz MMN total norm ev</div>
+                                            <div class="channel-item">Pz-Oz MMN total norm ev</div>
+                                            <div class="channel-item">C3-P3 MMN total norm ev</div>
+                                            <div class="channel-item">C4-P4 MMN total norm ev</div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Absolutas por banda -->
+                                    <div class="item" style="margin-left: 0;">
+                                        <div class="item-header sub-item-header" onclick="toggleItem(this)">
+                                            <span class="toggle">▼</span>
+                                            <span class="item-title">📈 Absolutas por banda</span>
+                                            <span class="item-count">16</span>
+                                        </div>
+                                        <div class="item-content">
+                                            <div class="band-header">Delta abs norm ev (4 canales)</div>
+                                            <div class="channel-item">Fz-Cz MMN Delta abs norm ev</div>
+                                            <div class="channel-item">Pz-Oz MMN Delta abs norm ev</div>
+                                            <div class="channel-item">C3-P3 MMN Delta abs norm ev</div>
+                                            <div class="channel-item">C4-P4 MMN Delta abs norm ev</div>
+
+                                            <div class="band-header">Theta abs norm ev (4 canales)</div>
+                                            <div class="channel-item">Fz-Cz MMN Theta abs norm ev</div>
+                                            <div class="channel-item">Pz-Oz MMN Theta abs norm ev</div>
+                                            <div class="channel-item">C3-P3 MMN Theta abs norm ev</div>
+                                            <div class="channel-item">C4-P4 MMN Theta abs norm ev</div>
+
+                                            <div class="band-header">Alpha abs norm ev (4 canales)</div>
+                                            <div class="channel-item">Fz-Cz MMN Alpha abs norm ev</div>
+                                            <div class="channel-item">Pz-Oz MMN Alpha abs norm ev</div>
+                                            <div class="channel-item">C3-P3 MMN Alpha abs norm ev</div>
+                                            <div class="channel-item">C4-P4 MMN Alpha abs norm ev</div>
+
+                                            <div class="band-header">Beta abs norm ev (4 canales)</div>
+                                            <div class="channel-item">Fz-Cz MMN Beta abs norm ev</div>
+                                            <div class="channel-item">Pz-Oz MMN Beta abs norm ev</div>
+                                            <div class="channel-item">C3-P3 MMN Beta abs norm ev</div>
+                                            <div class="channel-item">C4-P4 MMN Beta abs norm ev</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Inducido – 8 canales -->
+                    <div class="item" style="margin-left: 0;">
+                        <div class="item-header sub-item-header" onclick="toggleItem(this)">
+                            <span class="toggle">▼</span>
+                            <span class="item-title">🌊 Inducido – 8 canales</span>
+                            <span class="item-count">80</span>
+                        </div>
+                        <div class="item-content">
+                            <!-- Sin Normalizar -->
+                            <div class="item" style="margin-left: 0;">
+                                <div class="item-header sub-item-header" onclick="toggleItem(this)">
+                                    <span class="toggle">▼</span>
+                                    <span class="item-title">🔵 Sin Normalizar</span>
+                                    <span class="item-count">40</span>
+                                </div>
+                                <div class="item-content">
+                                    <!-- Totales -->
+                                    <div class="item" style="margin-left: 0;">
+                                        <div class="item-header sub-item-header" onclick="toggleItem(this)">
+                                            <span class="toggle">▼</span>
+                                            <span class="item-title">📊 Totales</span>
+                                            <span class="item-count">8</span>
+                                        </div>
+                                        <div class="item-content">
+                                            <div class="band-header">Total ind (8 canales)</div>
+                                            <div class="channel-item">Fz MMN total ind</div>
+                                            <div class="channel-item">Cz MMN total ind</div>
+                                            <div class="channel-item">Pz MMN total ind</div>
+                                            <div class="channel-item">Oz MMN total ind</div>
+                                            <div class="channel-item">C3 MMN total ind</div>
+                                            <div class="channel-item">P3 MMN total ind</div>
+                                            <div class="channel-item">C4 MMN total ind</div>
+                                            <div class="channel-item">P4 MMN total ind</div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Absolutas por banda -->
+                                    <div class="item" style="margin-left: 0;">
+                                        <div class="item-header sub-item-header" onclick="toggleItem(this)">
+                                            <span class="toggle">▼</span>
+                                            <span class="item-title">📈 Absolutas por banda</span>
+                                            <span class="item-count">32</span>
+                                        </div>
+                                        <div class="item-content">
+                                            <div class="band-header">Delta abs ind (8 canales)</div>
+                                            <div class="channel-item">Fz MMN Delta abs ind</div>
+                                            <div class="channel-item">Cz MMN Delta abs ind</div>
+                                            <div class="channel-item">Pz MMN Delta abs ind</div>
+                                            <div class="channel-item">Oz MMN Delta abs ind</div>
+                                            <div class="channel-item">C3 MMN Delta abs ind</div>
+                                            <div class="channel-item">P3 MMN Delta abs ind</div>
+                                            <div class="channel-item">C4 MMN Delta abs ind</div>
+                                            <div class="channel-item">P4 MMN Delta abs ind</div>
+
+                                            <div class="band-header">Theta abs ind (8 canales)</div>
+                                            <div class="channel-item">Fz MMN Theta abs ind</div>
+                                            <div class="channel-item">Cz MMN Theta abs ind</div>
+                                            <div class="channel-item">Pz MMN Theta abs ind</div>
+                                            <div class="channel-item">Oz MMN Theta abs ind</div>
+                                            <div class="channel-item">C3 MMN Theta abs ind</div>
+                                            <div class="channel-item">P3 MMN Theta abs ind</div>
+                                            <div class="channel-item">C4 MMN Theta abs ind</div>
+                                            <div class="channel-item">P4 MMN Theta abs ind</div>
+
+                                            <div class="band-header">Alpha abs ind (8 canales)</div>
+                                            <div class="channel-item">Fz MMN Alpha abs ind</div>
+                                            <div class="channel-item">Cz MMN Alpha abs ind</div>
+                                            <div class="channel-item">Pz MMN Alpha abs ind</div>
+                                            <div class="channel-item">Oz MMN Alpha abs ind</div>
+                                            <div class="channel-item">C3 MMN Alpha abs ind</div>
+                                            <div class="channel-item">P3 MMN Alpha abs ind</div>
+                                            <div class="channel-item">C4 MMN Alpha abs ind</div>
+                                            <div class="channel-item">P4 MMN Alpha abs ind</div>
+
+                                            <div class="band-header">Beta abs ind (8 canales)</div>
+                                            <div class="channel-item">Fz MMN Beta abs ind</div>
+                                            <div class="channel-item">Cz MMN Beta abs ind</div>
+                                            <div class="channel-item">Pz MMN Beta abs ind</div>
+                                            <div class="channel-item">Oz MMN Beta abs ind</div>
+                                            <div class="channel-item">C3 MMN Beta abs ind</div>
+                                            <div class="channel-item">P3 MMN Beta abs ind</div>
+                                            <div class="channel-item">C4 MMN Beta abs ind</div>
+                                            <div class="channel-item">P4 MMN Beta abs ind</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Normalizado -->
+                            <div class="item" style="margin-left: 0;">
+                                <div class="item-header sub-item-header" onclick="toggleItem(this)">
+                                    <span class="toggle">▼</span>
+                                    <span class="item-title">🟢 Normalizado</span>
+                                    <span class="item-count">40</span>
+                                </div>
+                                <div class="item-content">
+                                    <!-- Totales -->
+                                    <div class="item" style="margin-left: 0;">
+                                        <div class="item-header sub-item-header" onclick="toggleItem(this)">
+                                            <span class="toggle">▼</span>
+                                            <span class="item-title">📊 Totales</span>
+                                            <span class="item-count">8</span>
+                                        </div>
+                                        <div class="item-content">
+                                            <div class="band-header">Total norm ind (8 canales)</div>
+                                            <div class="channel-item">Fz MMN total norm ind</div>
+                                            <div class="channel-item">Cz MMN total norm ind</div>
+                                            <div class="channel-item">Pz MMN total norm ind</div>
+                                            <div class="channel-item">Oz MMN total norm ind</div>
+                                            <div class="channel-item">C3 MMN total norm ind</div>
+                                            <div class="channel-item">P3 MMN total norm ind</div>
+                                            <div class="channel-item">C4 MMN total norm ind</div>
+                                            <div class="channel-item">P4 MMN total norm ind</div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Absolutas por banda -->
+                                    <div class="item" style="margin-left: 0;">
+                                        <div class="item-header sub-item-header" onclick="toggleItem(this)">
+                                            <span class="toggle">▼</span>
+                                            <span class="item-title">📈 Absolutas por banda</span>
+                                            <span class="item-count">32</span>
+                                        </div>
+                                        <div class="item-content">
+                                            <div class="band-header">Delta abs norm ind (8 canales)</div>
+                                            <div class="channel-item">Fz MMN Delta abs norm ind</div>
+                                            <div class="channel-item">Cz MMN Delta abs norm ind</div>
+                                            <div class="channel-item">Pz MMN Delta abs norm ind</div>
+                                            <div class="channel-item">Oz MMN Delta abs norm ind</div>
+                                            <div class="channel-item">C3 MMN Delta abs norm ind</div>
+                                            <div class="channel-item">P3 MMN Delta abs norm ind</div>
+                                            <div class="channel-item">C4 MMN Delta abs norm ind</div>
+                                            <div class="channel-item">P4 MMN Delta abs norm ind</div>
+
+                                            <div class="band-header">Theta abs norm ind (8 canales)</div>
+                                            <div class="channel-item">Fz MMN Theta abs norm ind</div>
+                                            <div class="channel-item">Cz MMN Theta abs norm ind</div>
+                                            <div class="channel-item">Pz MMN Theta abs norm ind</div>
+                                            <div class="channel-item">Oz MMN Theta abs norm ind</div>
+                                            <div class="channel-item">C3 MMN Theta abs norm ind</div>
+                                            <div class="channel-item">P3 MMN Theta abs norm ind</div>
+                                            <div class="channel-item">C4 MMN Theta abs norm ind</div>
+                                            <div class="channel-item">P4 MMN Theta abs norm ind</div>
+
+                                            <div class="band-header">Alpha abs norm ind (8 canales)</div>
+                                            <div class="channel-item">Fz MMN Alpha abs norm ind</div>
+                                            <div class="channel-item">Cz MMN Alpha abs norm ind</div>
+                                            <div class="channel-item">Pz MMN Alpha abs norm ind</div>
+                                            <div class="channel-item">Oz MMN Alpha abs norm ind</div>
+                                            <div class="channel-item">C3 MMN Alpha abs norm ind</div>
+                                            <div class="channel-item">P3 MMN Alpha abs norm ind</div>
+                                            <div class="channel-item">C4 MMN Alpha abs norm ind</div>
+                                            <div class="channel-item">P4 MMN Alpha abs norm ind</div>
+
+                                            <div class="band-header">Beta abs norm ind (8 canales)</div>
+                                            <div class="channel-item">Fz MMN Beta abs norm ind</div>
+                                            <div class="channel-item">Cz MMN Beta abs norm ind</div>
+                                            <div class="channel-item">Pz MMN Beta abs norm ind</div>
+                                            <div class="channel-item">Oz MMN Beta abs norm ind</div>
+                                            <div class="channel-item">C3 MMN Beta abs norm ind</div>
+                                            <div class="channel-item">P3 MMN Beta abs norm ind</div>
+                                            <div class="channel-item">C4 MMN Beta abs norm ind</div>
+                                            <div class="channel-item">P4 MMN Beta abs norm ind</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Inducido – 4 canales promediados -->
+                    <div class="item" style="margin-left: 0;">
+                        <div class="item-header sub-item-header" onclick="toggleItem(this)">
+                            <span class="toggle">▼</span>
+                            <span class="item-title">🔄 Inducido – 4 canales promediados</span>
+                            <span class="item-count">40</span>
+                        </div>
+                        <div class="item-content">
+                            <!-- Sin Normalizar -->
+                            <div class="item" style="margin-left: 0;">
+                                <div class="item-header sub-item-header" onclick="toggleItem(this)">
+                                    <span class="toggle">▼</span>
+                                    <span class="item-title">🔵 Sin Normalizar</span>
+                                    <span class="item-count">20</span>
+                                </div>
+                                <div class="item-content">
+                                    <!-- Totales -->
+                                    <div class="item" style="margin-left: 0;">
+                                        <div class="item-header sub-item-header" onclick="toggleItem(this)">
+                                            <span class="toggle">▼</span>
+                                            <span class="item-title">📊 Totales</span>
+                                            <span class="item-count">4</span>
+                                        </div>
+                                        <div class="item-content">
+                                            <div class="band-header">Total ind (4 canales)</div>
+                                            <div class="channel-item">Fz-Cz MMN total ind</div>
+                                            <div class="channel-item">Pz-Oz MMN total ind</div>
+                                            <div class="channel-item">C3-P3 MMN total ind</div>
+                                            <div class="channel-item">C4-P4 MMN total ind</div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Absolutas por banda -->
+                                    <div class="item" style="margin-left: 0;">
+                                        <div class="item-header sub-item-header" onclick="toggleItem(this)">
+                                            <span class="toggle">▼</span>
+                                            <span class="item-title">📈 Absolutas por banda</span>
+                                            <span class="item-count">16</span>
+                                        </div>
+                                        <div class="item-content">
+                                            <div class="band-header">Delta abs ind (4 canales)</div>
+                                            <div class="channel-item">Fz-Cz MMN Delta abs ind</div>
+                                            <div class="channel-item">Pz-Oz MMN Delta abs ind</div>
+                                            <div class="channel-item">C3-P3 MMN Delta abs ind</div>
+                                            <div class="channel-item">C4-P4 MMN Delta abs ind</div>
+
+                                            <div class="band-header">Theta abs ind (4 canales)</div>
+                                            <div class="channel-item">Fz-Cz MMN Theta abs ind</div>
+                                            <div class="channel-item">Pz-Oz MMN Theta abs ind</div>
+                                            <div class="channel-item">C3-P3 MMN Theta abs ind</div>
+                                            <div class="channel-item">C4-P4 MMN Theta abs ind</div>
+
+                                            <div class="band-header">Alpha abs ind (4 canales)</div>
+                                            <div class="channel-item">Fz-Cz MMN Alpha abs ind</div>
+                                            <div class="channel-item">Pz-Oz MMN Alpha abs ind</div>
+                                            <div class="channel-item">C3-P3 MMN Alpha abs ind</div>
+                                            <div class="channel-item">C4-P4 MMN Alpha abs ind</div>
+
+                                            <div class="band-header">Beta abs ind (4 canales)</div>
+                                            <div class="channel-item">Fz-Cz MMN Beta abs ind</div>
+                                            <div class="channel-item">Pz-Oz MMN Beta abs ind</div>
+                                            <div class="channel-item">C3-P3 MMN Beta abs ind</div>
+                                            <div class="channel-item">C4-P4 MMN Beta abs ind</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Normalizado -->
+                            <div class="item" style="margin-left: 0;">
+                                <div class="item-header sub-item-header" onclick="toggleItem(this)">
+                                    <span class="toggle">▼</span>
+                                    <span class="item-title">🟢 Normalizado</span>
+                                    <span class="item-count">20</span>
+                                </div>
+                                <div class="item-content">
+                                    <!-- Totales -->
+                                    <div class="item" style="margin-left: 0;">
+                                        <div class="item-header sub-item-header" onclick="toggleItem(this)">
+                                            <span class="toggle">▼</span>
+                                            <span class="item-title">📊 Totales</span>
+                                            <span class="item-count">4</span>
+                                        </div>
+                                        <div class="item-content">
+                                            <div class="band-header">Total norm ind (4 canales)</div>
+                                            <div class="channel-item">Fz-Cz MMN total norm ind</div>
+                                            <div class="channel-item">Pz-Oz MMN total norm ind</div>
+                                            <div class="channel-item">C3-P3 MMN total norm ind</div>
+                                            <div class="channel-item">C4-P4 MMN total norm ind</div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Absolutas por banda -->
+                                    <div class="item" style="margin-left: 0;">
+                                        <div class="item-header sub-item-header" onclick="toggleItem(this)">
+                                            <span class="toggle">▼</span>
+                                            <span class="item-title">📈 Absolutas por banda</span>
+                                            <span class="item-count">16</span>
+                                        </div>
+                                        <div class="item-content">
+                                            <div class="band-header">Delta abs norm ind (4 canales)</div>
+                                            <div class="channel-item">Fz-Cz MMN Delta abs norm ind</div>
+                                            <div class="channel-item">Pz-Oz MMN Delta abs norm ind</div>
+                                            <div class="channel-item">C3-P3 MMN Delta abs norm ind</div>
+                                            <div class="channel-item">C4-P4 MMN Delta abs norm ind</div>
+
+                                            <div class="band-header">Theta abs norm ind (4 canales)</div>
+                                            <div class="channel-item">Fz-Cz MMN Theta abs norm ind</div>
+                                            <div class="channel-item">Pz-Oz MMN Theta abs norm ind</div>
+                                            <div class="channel-item">C3-P3 MMN Theta abs norm ind</div>
+                                            <div class="channel-item">C4-P4 MMN Theta abs norm ind</div>
+
+                                            <div class="band-header">Alpha abs norm ind (4 canales)</div>
+                                            <div class="channel-item">Fz-Cz MMN Alpha abs norm ind</div>
+                                            <div class="channel-item">Pz-Oz MMN Alpha abs norm ind</div>
+                                            <div class="channel-item">C3-P3 MMN Alpha abs norm ind</div>
+                                            <div class="channel-item">C4-P4 MMN Alpha abs norm ind</div>
+
+                                            <div class="band-header">Beta abs norm ind (4 canales)</div>
+                                            <div class="channel-item">Fz-Cz MMN Beta abs norm ind</div>
+                                            <div class="channel-item">Pz-Oz MMN Beta abs norm ind</div>
+                                            <div class="channel-item">C3-P3 MMN Beta abs norm ind</div>
+                                            <div class="channel-item">C4-P4 MMN Beta abs norm ind</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- P300 -->
+            <div class="item mmn">
+                <div class="item-header" onclick="toggleItem(this)">
+                    <span class="toggle">▼</span>
+                    <span class="item-title">🎵 P300</span>
+                    <span class="item-count">289</span>
+                </div>
+                <div class="item-content">
+                    <div class="band-header">Glosario de abreviaturas</div>
+                    <div class="channel-item" style="color: #666;">• <strong>pv</strong> = pico-valle (amplitud entre máximo y mínimo)</div>
+                    <div class="channel-item" style="color: #666;">• <strong>norm</strong> = normalizado (valores estandarizados)</div>
+                    <div class="channel-item" style="color: #666;">• <strong>ev</strong> = evocado (potencial relacionado con evento)</div>
+                    <div class="channel-item" style="color: #666;">• <strong>ind</strong> = inducido (actividad neural espontánea)</div>
+
+                    <div class="band-header">Latencia (1 columna)</div>
+                    <div class="channel-item">P300 (Lat)</div>
+
+                    <!-- Amplitudes base – 8 canales -->
+                    <div class="item" style="margin-left: 0;">
+                        <div class="item-header sub-item-header" onclick="toggleItem(this)">
+                            <span class="toggle">▼</span>
+                            <span class="item-title">📊 Amplitudes base – 8 canales</span>
+                            <span class="item-count">32</span>
+                        </div>
+                        <div class="item-content">
+                            <!-- Sin Normalizar -->
+                            <div class="item" style="margin-left: 0;">
+                                <div class="item-header sub-item-header" onclick="toggleItem(this)">
+                                    <span class="toggle">▼</span>
+                                    <span class="item-title">🔵 Sin Normalizar</span>
+                                    <span class="item-count">16</span>
+                                </div>
+                                <div class="item-content">
+                                    <div class="band-header">Básico (8 canales)</div>
+                                    <div class="channel-item">Fz P300</div>
+                                    <div class="channel-item">Cz P300</div>
+                                    <div class="channel-item">Pz P300</div>
+                                    <div class="channel-item">Oz P300</div>
+                                    <div class="channel-item">C3 P300</div>
+                                    <div class="channel-item">P3 P300</div>
+                                    <div class="channel-item">C4 P300</div>
+                                    <div class="channel-item">P4 P300</div>
+
+                                    <div class="band-header">Pico-Valle (8 canales)</div>
+                                    <div class="channel-item">Fz P300 pv</div>
+                                    <div class="channel-item">Cz P300 pv</div>
+                                    <div class="channel-item">Pz P300 pv</div>
+                                    <div class="channel-item">Oz P300 pv</div>
+                                    <div class="channel-item">C3 P300 pv</div>
+                                    <div class="channel-item">P3 P300 pv</div>
+                                    <div class="channel-item">C4 P300 pv</div>
+                                    <div class="channel-item">P4 P300 pv</div>
+                                </div>
+                            </div>
+
+                            <!-- Normalizado -->
+                            <div class="item" style="margin-left: 0;">
+                                <div class="item-header sub-item-header" onclick="toggleItem(this)">
+                                    <span class="toggle">▼</span>
+                                    <span class="item-title">🟢 Normalizado</span>
+                                    <span class="item-count">16</span>
+                                </div>
+                                <div class="item-content">
+                                    <div class="band-header">Normalizado (8 canales)</div>
+                                    <div class="channel-item">Fz P300 norm</div>
+                                    <div class="channel-item">Cz P300 norm</div>
+                                    <div class="channel-item">Pz P300 norm</div>
+                                    <div class="channel-item">Oz P300 norm</div>
+                                    <div class="channel-item">C3 P300 norm</div>
+                                    <div class="channel-item">P3 P300 norm</div>
+                                    <div class="channel-item">C4 P300 norm</div>
+                                    <div class="channel-item">P4 P300 norm</div>
+
+                                    <div class="band-header">Pico-Valle Normalizado (8 canales)</div>
+                                    <div class="channel-item">Fz P300 pv norm</div>
+                                    <div class="channel-item">Cz P300 pv norm</div>
+                                    <div class="channel-item">Pz P300 pv norm</div>
+                                    <div class="channel-item">Oz P300 pv norm</div>
+                                    <div class="channel-item">C3 P300 pv norm</div>
+                                    <div class="channel-item">P3 P300 pv norm</div>
+                                    <div class="channel-item">C4 P300 pv norm</div>
+                                    <div class="channel-item">P4 P300 pv norm</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Amplitudes base – 4 canales promediados -->
+                    <div class="item" style="margin-left: 0;">
+                        <div class="item-header sub-item-header" onclick="toggleItem(this)">
+                            <span class="toggle">▼</span>
+                            <span class="item-title">📈 Amplitudes base – 4 canales promediados</span>
+                            <span class="item-count">16</span>
+                        </div>
+                        <div class="item-content">
+                            <!-- Sin Normalizar -->
+                            <div class="item" style="margin-left: 0;">
+                                <div class="item-header sub-item-header" onclick="toggleItem(this)">
+                                    <span class="toggle">▼</span>
+                                    <span class="item-title">🔵 Sin Normalizar</span>
+                                    <span class="item-count">8</span>
+                                </div>
+                                <div class="item-content">
+                                    <div class="band-header">Básico (4 canales)</div>
+                                    <div class="channel-item">Fz-Cz P300</div>
+                                    <div class="channel-item">Pz-Oz P300</div>
+                                    <div class="channel-item">C3-P3 P300</div>
+                                    <div class="channel-item">C4-P4 P300</div>
+
+                                    <div class="band-header">Pico-Valle (4 canales)</div>
+                                    <div class="channel-item">Fz-Cz P300 pv</div>
+                                    <div class="channel-item">Pz-Oz P300 pv</div>
+                                    <div class="channel-item">C3-P3 P300 pv</div>
+                                    <div class="channel-item">C4-P4 P300 pv</div>
+                                </div>
+                            </div>
+
+                            <!-- Normalizado -->
+                            <div class="item" style="margin-left: 0;">
+                                <div class="item-header sub-item-header" onclick="toggleItem(this)">
+                                    <span class="toggle">▼</span>
+                                    <span class="item-title">🟢 Normalizado</span>
+                                    <span class="item-count">8</span>
+                                </div>
+                                <div class="item-content">
+                                    <div class="band-header">Normalizado (4 canales)</div>
+                                    <div class="channel-item">Fz-Cz P300 norm</div>
+                                    <div class="channel-item">Pz-Oz P300 norm</div>
+                                    <div class="channel-item">C3-P3 P300 norm</div>
+                                    <div class="channel-item">C4-P4 P300 norm</div>
+
+                                    <div class="band-header">Pico-Valle Normalizado (4 canales)</div>
+                                    <div class="channel-item">Fz-Cz P300 pv norm</div>
+                                    <div class="channel-item">Pz-Oz P300 pv norm</div>
+                                    <div class="channel-item">C3-P3 P300 pv norm</div>
+                                    <div class="channel-item">C4-P4 P300 pv norm</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Evocado - 8 canales -->
+                    <div class="item" style="margin-left: 0;">
+                        <div class="item-header sub-item-header" onclick="toggleItem(this)">
+                            <span class="toggle">▼</span>
+                            <span class="item-title">⚡ Evocado - 8 canales</span>
+                            <span class="item-count">80</span>
+                        </div>
+                        <div class="item-content">
+                            <!-- Sin Normalizar -->
+                            <div class="item" style="margin-left: 0;">
+                                <div class="item-header sub-item-header" onclick="toggleItem(this)">
+                                    <span class="toggle">▼</span>
+                                    <span class="item-title">🔵 Sin Normalizar</span>
+                                    <span class="item-count">40</span>
+                                </div>
+                                <div class="item-content">
+                                    <!-- Totales -->
+                                    <div class="item" style="margin-left: 0;">
+                                        <div class="item-header sub-item-header" onclick="toggleItem(this)">
+                                            <span class="toggle">▼</span>
+                                            <span class="item-title">📊 Totales</span>
+                                            <span class="item-count">8</span>
+                                        </div>
+                                        <div class="item-content">
+                                            <div class="band-header">Total ev (8 canales)</div>
+                                            <div class="channel-item">Fz P300 total ev</div>
+                                            <div class="channel-item">Cz P300 total ev</div>
+                                            <div class="channel-item">Pz P300 total ev</div>
+                                            <div class="channel-item">Oz P300 total ev</div>
+                                            <div class="channel-item">C3 P300 total ev</div>
+                                            <div class="channel-item">P3 P300 total ev</div>
+                                            <div class="channel-item">C4 P300 total ev</div>
+                                            <div class="channel-item">P4 P300 total ev</div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Absolutas por banda -->
+                                    <div class="item" style="margin-left: 0;">
+                                        <div class="item-header sub-item-header" onclick="toggleItem(this)">
+                                            <span class="toggle">▼</span>
+                                            <span class="item-title">📈 Absolutas por banda</span>
+                                            <span class="item-count">32</span>
+                                        </div>
+                                        <div class="item-content">
+                                            <div class="band-header">Delta abs ev (8 canales)</div>
+                                            <div class="channel-item">Fz P300 Delta abs ev</div>
+                                            <div class="channel-item">Cz P300 Delta abs ev</div>
+                                            <div class="channel-item">Pz P300 Delta abs ev</div>
+                                            <div class="channel-item">Oz P300 Delta abs ev</div>
+                                            <div class="channel-item">C3 P300 Delta abs ev</div>
+                                            <div class="channel-item">P3 P300 Delta abs ev</div>
+                                            <div class="channel-item">C4 P300 Delta abs ev</div>
+                                            <div class="channel-item">P4 P300 Delta abs ev</div>
+
+                                            <div class="band-header">Theta abs ev (8 canales)</div>
+                                            <div class="channel-item">Fz P300 Theta abs ev</div>
+                                            <div class="channel-item">Cz P300 Theta abs ev</div>
+                                            <div class="channel-item">Pz P300 Theta abs ev</div>
+                                            <div class="channel-item">Oz P300 Theta abs ev</div>
+                                            <div class="channel-item">C3 P300 Theta abs ev</div>
+                                            <div class="channel-item">P3 P300 Theta abs ev</div>
+                                            <div class="channel-item">C4 P300 Theta abs ev</div>
+                                            <div class="channel-item">P4 P300 Theta abs ev</div>
+
+                                            <div class="band-header">Alpha abs ev (8 canales)</div>
+                                            <div class="channel-item">Fz P300 Alpha abs ev</div>
+                                            <div class="channel-item">Cz P300 Alpha abs ev</div>
+                                            <div class="channel-item">Pz P300 Alpha abs ev</div>
+                                            <div class="channel-item">Oz P300 Alpha abs ev</div>
+                                            <div class="channel-item">C3 P300 Alpha abs ev</div>
+                                            <div class="channel-item">P3 P300 Alpha abs ev</div>
+                                            <div class="channel-item">C4 P300 Alpha abs ev</div>
+                                            <div class="channel-item">P4 P300 Alpha abs ev</div>
+
+                                            <div class="band-header">Beta abs ev (8 canales)</div>
+                                            <div class="channel-item">Fz P300 Beta abs ev</div>
+                                            <div class="channel-item">Cz P300 Beta abs ev</div>
+                                            <div class="channel-item">Pz P300 Beta abs ev</div>
+                                            <div class="channel-item">Oz P300 Beta abs ev</div>
+                                            <div class="channel-item">C3 P300 Beta abs ev</div>
+                                            <div class="channel-item">P3 P300 Beta abs ev</div>
+                                            <div class="channel-item">C4 P300 Beta abs ev</div>
+                                            <div class="channel-item">P4 P300 Beta abs ev</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Normalizado -->
+                            <div class="item" style="margin-left: 0;">
+                                <div class="item-header sub-item-header" onclick="toggleItem(this)">
+                                    <span class="toggle">▼</span>
+                                    <span class="item-title">🟢 Normalizado</span>
+                                    <span class="item-count">40</span>
+                                </div>
+                                <div class="item-content">
+                                    <!-- Totales -->
+                                    <div class="item" style="margin-left: 0;">
+                                        <div class="item-header sub-item-header" onclick="toggleItem(this)">
+                                            <span class="toggle">▼</span>
+                                            <span class="item-title">📊 Totales</span>
+                                            <span class="item-count">8</span>
+                                        </div>
+                                        <div class="item-content">
+                                            <div class="band-header">Total norm ev (8 canales)</div>
+                                            <div class="channel-item">Fz P300 total norm ev</div>
+                                            <div class="channel-item">Cz P300 total norm ev</div>
+                                            <div class="channel-item">Pz P300 total norm ev</div>
+                                            <div class="channel-item">Oz P300 total norm ev</div>
+                                            <div class="channel-item">C3 P300 total norm ev</div>
+                                            <div class="channel-item">P3 P300 total norm ev</div>
+                                            <div class="channel-item">C4 P300 total norm ev</div>
+                                            <div class="channel-item">P4 P300 total norm ev</div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Absolutas por banda -->
+                                    <div class="item" style="margin-left: 0;">
+                                        <div class="item-header sub-item-header" onclick="toggleItem(this)">
+                                            <span class="toggle">▼</span>
+                                            <span class="item-title">📈 Absolutas por banda</span>
+                                            <span class="item-count">32</span>
+                                        </div>
+                                        <div class="item-content">
+                                            <div class="band-header">Delta abs norm ev (8 canales)</div>
+                                            <div class="channel-item">Fz P300 Delta abs norm ev</div>
+                                            <div class="channel-item">Cz P300 Delta abs norm ev</div>
+                                            <div class="channel-item">Pz P300 Delta abs norm ev</div>
+                                            <div class="channel-item">Oz P300 Delta abs norm ev</div>
+                                            <div class="channel-item">C3 P300 Delta abs norm ev</div>
+                                            <div class="channel-item">P3 P300 Delta abs norm ev</div>
+                                            <div class="channel-item">C4 P300 Delta abs norm ev</div>
+                                            <div class="channel-item">P4 P300 Delta abs norm ev</div>
+
+                                            <div class="band-header">Theta abs norm ev (8 canales)</div>
+                                            <div class="channel-item">Fz P300 Theta abs norm ev</div>
+                                            <div class="channel-item">Cz P300 Theta abs norm ev</div>
+                                            <div class="channel-item">Pz P300 Theta abs norm ev</div>
+                                            <div class="channel-item">Oz P300 Theta abs norm ev</div>
+                                            <div class="channel-item">C3 P300 Theta abs norm ev</div>
+                                            <div class="channel-item">P3 P300 Theta abs norm ev</div>
+                                            <div class="channel-item">C4 P300 Theta abs norm ev</div>
+                                            <div class="channel-item">P4 P300 Theta abs norm ev</div>
+
+                                            <div class="band-header">Alpha abs norm ev (8 canales)</div>
+                                            <div class="channel-item">Fz P300 Alpha abs norm ev</div>
+                                            <div class="channel-item">Cz P300 Alpha abs norm ev</div>
+                                            <div class="channel-item">Pz P300 Alpha abs norm ev</div>
+                                            <div class="channel-item">Oz P300 Alpha abs norm ev</div>
+                                            <div class="channel-item">C3 P300 Alpha abs norm ev</div>
+                                            <div class="channel-item">P3 P300 Alpha abs norm ev</div>
+                                            <div class="channel-item">C4 P300 Alpha abs norm ev</div>
+                                            <div class="channel-item">P4 P300 Alpha abs norm ev</div>
+
+                                            <div class="band-header">Beta abs norm ev (8 canales)</div>
+                                            <div class="channel-item">Fz P300 Beta abs norm ev</div>
+                                            <div class="channel-item">Cz P300 Beta abs norm ev</div>
+                                            <div class="channel-item">Pz P300 Beta abs norm ev</div>
+                                            <div class="channel-item">Oz P300 Beta abs norm ev</div>
+                                            <div class="channel-item">C3 P300 Beta abs norm ev</div>
+                                            <div class="channel-item">P3 P300 Beta abs norm ev</div>
+                                            <div class="channel-item">C4 P300 Beta abs norm ev</div>
+                                            <div class="channel-item">P4 P300 Beta abs norm ev</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Evocado - 4 canales promediados -->
+                    <div class="item" style="margin-left: 0;">
+                        <div class="item-header sub-item-header" onclick="toggleItem(this)">
+                            <span class="toggle">▼</span>
+                            <span class="item-title">🔄 Evocado - 4 canales promediados</span>
+                            <span class="item-count">40</span>
+                        </div>
+                        <div class="item-content">
+                            <!-- Sin Normalizar -->
+                            <div class="item" style="margin-left: 0;">
+                                <div class="item-header sub-item-header" onclick="toggleItem(this)">
+                                    <span class="toggle">▼</span>
+                                    <span class="item-title">🔵 Sin Normalizar</span>
+                                    <span class="item-count">20</span>
+                                </div>
+                                <div class="item-content">
+                                    <!-- Totales -->
+                                    <div class="item" style="margin-left: 0;">
+                                        <div class="item-header sub-item-header" onclick="toggleItem(this)">
+                                            <span class="toggle">▼</span>
+                                            <span class="item-title">📊 Totales</span>
+                                            <span class="item-count">4</span>
+                                        </div>
+                                        <div class="item-content">
+                                            <div class="band-header">Total ev (4 canales)</div>
+                                            <div class="channel-item">Fz-Cz P300 total ev</div>
+                                            <div class="channel-item">Pz-Oz P300 total ev</div>
+                                            <div class="channel-item">C3-P3 P300 total ev</div>
+                                            <div class="channel-item">C4-P4 P300 total ev</div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Absolutas por banda -->
+                                    <div class="item" style="margin-left: 0;">
+                                        <div class="item-header sub-item-header" onclick="toggleItem(this)">
+                                            <span class="toggle">▼</span>
+                                            <span class="item-title">📈 Absolutas por banda</span>
+                                            <span class="item-count">16</span>
+                                        </div>
+                                        <div class="item-content">
+                                            <div class="band-header">Delta abs ev (4 canales)</div>
+                                            <div class="channel-item">Fz-Cz P300 Delta abs ev</div>
+                                            <div class="channel-item">Pz-Oz P300 Delta abs ev</div>
+                                            <div class="channel-item">C3-P3 P300 Delta abs ev</div>
+                                            <div class="channel-item">C4-P4 P300 Delta abs ev</div>
+
+                                            <div class="band-header">Theta abs ev (4 canales)</div>
+                                            <div class="channel-item">Fz-Cz P300 Theta abs ev</div>
+                                            <div class="channel-item">Pz-Oz P300 Theta abs ev</div>
+                                            <div class="channel-item">C3-P3 P300 Theta abs ev</div>
+                                            <div class="channel-item">C4-P4 P300 Theta abs ev</div>
+
+                                            <div class="band-header">Alpha abs ev (4 canales)</div>
+                                            <div class="channel-item">Fz-Cz P300 Alpha abs ev</div>
+                                            <div class="channel-item">Pz-Oz P300 Alpha abs ev</div>
+                                            <div class="channel-item">C3-P3 P300 Alpha abs ev</div>
+                                            <div class="channel-item">C4-P4 P300 Alpha abs ev</div>
+
+                                            <div class="band-header">Beta abs ev (4 canales)</div>
+                                            <div class="channel-item">Fz-Cz P300 Beta abs ev</div>
+                                            <div class="channel-item">Pz-Oz P300 Beta abs ev</div>
+                                            <div class="channel-item">C3-P3 P300 Beta abs ev</div>
+                                            <div class="channel-item">C4-P4 P300 Beta abs ev</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Normalizado -->
+                            <div class="item" style="margin-left: 0;">
+                                <div class="item-header sub-item-header" onclick="toggleItem(this)">
+                                    <span class="toggle">▼</span>
+                                    <span class="item-title">🟢 Normalizado</span>
+                                    <span class="item-count">20</span>
+                                </div>
+                                <div class="item-content">
+                                    <!-- Totales -->
+                                    <div class="item" style="margin-left: 0;">
+                                        <div class="item-header sub-item-header" onclick="toggleItem(this)">
+                                            <span class="toggle">▼</span>
+                                            <span class="item-title">📊 Totales</span>
+                                            <span class="item-count">4</span>
+                                        </div>
+                                        <div class="item-content">
+                                            <div class="band-header">Total norm ev (4 canales)</div>
+                                            <div class="channel-item">Fz-Cz P300 total norm ev</div>
+                                            <div class="channel-item">Pz-Oz P300 total norm ev</div>
+                                            <div class="channel-item">C3-P3 P300 total norm ev</div>
+                                            <div class="channel-item">C4-P4 P300 total norm ev</div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Absolutas por banda -->
+                                    <div class="item" style="margin-left: 0;">
+                                        <div class="item-header sub-item-header" onclick="toggleItem(this)">
+                                            <span class="toggle">▼</span>
+                                            <span class="item-title">📈 Absolutas por banda</span>
+                                            <span class="item-count">16</span>
+                                        </div>
+                                        <div class="item-content">
+                                            <div class="band-header">Delta abs norm ev (4 canales)</div>
+                                            <div class="channel-item">Fz-Cz P300 Delta abs norm ev</div>
+                                            <div class="channel-item">Pz-Oz P300 Delta abs norm ev</div>
+                                            <div class="channel-item">C3-P3 P300 Delta abs norm ev</div>
+                                            <div class="channel-item">C4-P4 P300 Delta abs norm ev</div>
+
+                                            <div class="band-header">Theta abs norm ev (4 canales)</div>
+                                            <div class="channel-item">Fz-Cz P300 Theta abs norm ev</div>
+                                            <div class="channel-item">Pz-Oz P300 Theta abs norm ev</div>
+                                            <div class="channel-item">C3-P3 P300 Theta abs norm ev</div>
+                                            <div class="channel-item">C4-P4 P300 Theta abs norm ev</div>
+
+                                            <div class="band-header">Alpha abs norm ev (4 canales)</div>
+                                            <div class="channel-item">Fz-Cz P300 Alpha abs norm ev</div>
+                                            <div class="channel-item">Pz-Oz P300 Alpha abs norm ev</div>
+                                            <div class="channel-item">C3-P3 P300 Alpha abs norm ev</div>
+                                            <div class="channel-item">C4-P4 P300 Alpha abs norm ev</div>
+
+                                            <div class="band-header">Beta abs norm ev (4 canales)</div>
+                                            <div class="channel-item">Fz-Cz P300 Beta abs norm ev</div>
+                                            <div class="channel-item">Pz-Oz P300 Beta abs norm ev</div>
+                                            <div class="channel-item">C3-P3 P300 Beta abs norm ev</div>
+                                            <div class="channel-item">C4-P4 P300 Beta abs norm ev</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Inducido – 8 canales -->
+                    <div class="item" style="margin-left: 0;">
+                        <div class="item-header sub-item-header" onclick="toggleItem(this)">
+                            <span class="toggle">▼</span>
+                            <span class="item-title">🌊 Inducido – 8 canales</span>
+                            <span class="item-count">80</span>
+                        </div>
+                        <div class="item-content">
+                            <!-- Sin Normalizar -->
+                            <div class="item" style="margin-left: 0;">
+                                <div class="item-header sub-item-header" onclick="toggleItem(this)">
+                                    <span class="toggle">▼</span>
+                                    <span class="item-title">🔵 Sin Normalizar</span>
+                                    <span class="item-count">40</span>
+                                </div>
+                                <div class="item-content">
+                                    <!-- Totales -->
+                                    <div class="item" style="margin-left: 0;">
+                                        <div class="item-header sub-item-header" onclick="toggleItem(this)">
+                                            <span class="toggle">▼</span>
+                                            <span class="item-title">📊 Totales</span>
+                                            <span class="item-count">8</span>
+                                        </div>
+                                        <div class="item-content">
+                                            <div class="band-header">Total ind (8 canales)</div>
+                                            <div class="channel-item">Fz P300 total ind</div>
+                                            <div class="channel-item">Cz P300 total ind</div>
+                                            <div class="channel-item">Pz P300 total ind</div>
+                                            <div class="channel-item">Oz P300 total ind</div>
+                                            <div class="channel-item">C3 P300 total ind</div>
+                                            <div class="channel-item">P3 P300 total ind</div>
+                                            <div class="channel-item">C4 P300 total ind</div>
+                                            <div class="channel-item">P4 P300 total ind</div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Absolutas por banda -->
+                                    <div class="item" style="margin-left: 0;">
+                                        <div class="item-header sub-item-header" onclick="toggleItem(this)">
+                                            <span class="toggle">▼</span>
+                                            <span class="item-title">📈 Absolutas por banda</span>
+                                            <span class="item-count">32</span>
+                                        </div>
+                                        <div class="item-content">
+                                            <div class="band-header">Delta abs ind (8 canales)</div>
+                                            <div class="channel-item">Fz P300 Delta abs ind</div>
+                                            <div class="channel-item">Cz P300 Delta abs ind</div>
+                                            <div class="channel-item">Pz P300 Delta abs ind</div>
+                                            <div class="channel-item">Oz P300 Delta abs ind</div>
+                                            <div class="channel-item">C3 P300 Delta abs ind</div>
+                                            <div class="channel-item">P3 P300 Delta abs ind</div>
+                                            <div class="channel-item">C4 P300 Delta abs ind</div>
+                                            <div class="channel-item">P4 P300 Delta abs ind</div>
+
+                                            <div class="band-header">Theta abs ind (8 canales)</div>
+                                            <div class="channel-item">Fz P300 Theta abs ind</div>
+                                            <div class="channel-item">Cz P300 Theta abs ind</div>
+                                            <div class="channel-item">Pz P300 Theta abs ind</div>
+                                            <div class="channel-item">Oz P300 Theta abs ind</div>
+                                            <div class="channel-item">C3 P300 Theta abs ind</div>
+                                            <div class="channel-item">P3 P300 Theta abs ind</div>
+                                            <div class="channel-item">C4 P300 Theta abs ind</div>
+                                            <div class="channel-item">P4 P300 Theta abs ind</div>
+
+                                            <div class="band-header">Alpha abs ind (8 canales)</div>
+                                            <div class="channel-item">Fz P300 Alpha abs ind</div>
+                                            <div class="channel-item">Cz P300 Alpha abs ind</div>
+                                            <div class="channel-item">Pz P300 Alpha abs ind</div>
+                                            <div class="channel-item">Oz P300 Alpha abs ind</div>
+                                            <div class="channel-item">C3 P300 Alpha abs ind</div>
+                                            <div class="channel-item">P3 P300 Alpha abs ind</div>
+                                            <div class="channel-item">C4 P300 Alpha abs ind</div>
+                                            <div class="channel-item">P4 P300 Alpha abs ind</div>
+
+                                            <div class="band-header">Beta abs ind (8 canales)</div>
+                                            <div class="channel-item">Fz P300 Beta abs ind</div>
+                                            <div class="channel-item">Cz P300 Beta abs ind</div>
+                                            <div class="channel-item">Pz P300 Beta abs ind</div>
+                                            <div class="channel-item">Oz P300 Beta abs ind</div>
+                                            <div class="channel-item">C3 P300 Beta abs ind</div>
+                                            <div class="channel-item">P3 P300 Beta abs ind</div>
+                                            <div class="channel-item">C4 P300 Beta abs ind</div>
+                                            <div class="channel-item">P4 P300 Beta abs ind</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Normalizado -->
+                            <div class="item" style="margin-left: 0;">
+                                <div class="item-header sub-item-header" onclick="toggleItem(this)">
+                                    <span class="toggle">▼</span>
+                                    <span class="item-title">🟢 Normalizado</span>
+                                    <span class="item-count">40</span>
+                                </div>
+                                <div class="item-content">
+                                    <!-- Totales -->
+                                    <div class="item" style="margin-left: 0;">
+                                        <div class="item-header sub-item-header" onclick="toggleItem(this)">
+                                            <span class="toggle">▼</span>
+                                            <span class="item-title">📊 Totales</span>
+                                            <span class="item-count">8</span>
+                                        </div>
+                                        <div class="item-content">
+                                            <div class="band-header">Total norm ind (8 canales)</div>
+                                            <div class="channel-item">Fz P300 total norm ind</div>
+                                            <div class="channel-item">Cz P300 total norm ind</div>
+                                            <div class="channel-item">Pz P300 total norm ind</div>
+                                            <div class="channel-item">Oz P300 total norm ind</div>
+                                            <div class="channel-item">C3 P300 total norm ind</div>
+                                            <div class="channel-item">P3 P300 total norm ind</div>
+                                            <div class="channel-item">C4 P300 total norm ind</div>
+                                            <div class="channel-item">P4 P300 total norm ind</div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Absolutas por banda -->
+                                    <div class="item" style="margin-left: 0;">
+                                        <div class="item-header sub-item-header" onclick="toggleItem(this)">
+                                            <span class="toggle">▼</span>
+                                            <span class="item-title">📈 Absolutas por banda</span>
+                                            <span class="item-count">32</span>
+                                        </div>
+                                        <div class="item-content">
+                                            <div class="band-header">Delta abs norm ind (8 canales)</div>
+                                            <div class="channel-item">Fz P300 Delta abs norm ind</div>
+                                            <div class="channel-item">Cz P300 Delta abs norm ind</div>
+                                            <div class="channel-item">Pz P300 Delta abs norm ind</div>
+                                            <div class="channel-item">Oz P300 Delta abs norm ind</div>
+                                            <div class="channel-item">C3 P300 Delta abs norm ind</div>
+                                            <div class="channel-item">P3 P300 Delta abs norm ind</div>
+                                            <div class="channel-item">C4 P300 Delta abs norm ind</div>
+                                            <div class="channel-item">P4 P300 Delta abs norm ind</div>
+
+                                            <div class="band-header">Theta abs norm ind (8 canales)</div>
+                                            <div class="channel-item">Fz P300 Theta abs norm ind</div>
+                                            <div class="channel-item">Cz P300 Theta abs norm ind</div>
+                                            <div class="channel-item">Pz P300 Theta abs norm ind</div>
+                                            <div class="channel-item">Oz P300 Theta abs norm ind</div>
+                                            <div class="channel-item">C3 P300 Theta abs norm ind</div>
+                                            <div class="channel-item">P3 P300 Theta abs norm ind</div>
+                                            <div class="channel-item">C4 P300 Theta abs norm ind</div>
+                                            <div class="channel-item">P4 P300 Theta abs norm ind</div>
+
+                                            <div class="band-header">Alpha abs norm ind (8 canales)</div>
+                                            <div class="channel-item">Fz P300 Alpha abs norm ind</div>
+                                            <div class="channel-item">Cz P300 Alpha abs norm ind</div>
+                                            <div class="channel-item">Pz P300 Alpha abs norm ind</div>
+                                            <div class="channel-item">Oz P300 Alpha abs norm ind</div>
+                                            <div class="channel-item">C3 P300 Alpha abs norm ind</div>
+                                            <div class="channel-item">P3 P300 Alpha abs norm ind</div>
+                                            <div class="channel-item">C4 P300 Alpha abs norm ind</div>
+                                            <div class="channel-item">P4 P300 Alpha abs norm ind</div>
+
+                                            <div class="band-header">Beta abs norm ind (8 canales)</div>
+                                            <div class="channel-item">Fz P300 Beta abs norm ind</div>
+                                            <div class="channel-item">Cz P300 Beta abs norm ind</div>
+                                            <div class="channel-item">Pz P300 Beta abs norm ind</div>
+                                            <div class="channel-item">Oz P300 Beta abs norm ind</div>
+                                            <div class="channel-item">C3 P300 Beta abs norm ind</div>
+                                            <div class="channel-item">P3 P300 Beta abs norm ind</div>
+                                            <div class="channel-item">C4 P300 Beta abs norm ind</div>
+                                            <div class="channel-item">P4 P300 Beta abs norm ind</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Inducido – 4 canales promediados -->
+                    <div class="item" style="margin-left: 0;">
+                        <div class="item-header sub-item-header" onclick="toggleItem(this)">
+                            <span class="toggle">▼</span>
+                            <span class="item-title">🔄 Inducido – 4 canales promediados</span>
+                            <span class="item-count">40</span>
+                        </div>
+                        <div class="item-content">
+                            <!-- Sin Normalizar -->
+                            <div class="item" style="margin-left: 0;">
+                                <div class="item-header sub-item-header" onclick="toggleItem(this)">
+                                    <span class="toggle">▼</span>
+                                    <span class="item-title">🔵 Sin Normalizar</span>
+                                    <span class="item-count">20</span>
+                                </div>
+                                <div class="item-content">
+                                    <!-- Totales -->
+                                    <div class="item" style="margin-left: 0;">
+                                        <div class="item-header sub-item-header" onclick="toggleItem(this)">
+                                            <span class="toggle">▼</span>
+                                            <span class="item-title">📊 Totales</span>
+                                            <span class="item-count">4</span>
+                                        </div>
+                                        <div class="item-content">
+                                            <div class="band-header">Total ind (4 canales)</div>
+                                            <div class="channel-item">Fz-Cz P300 total ind</div>
+                                            <div class="channel-item">Pz-Oz P300 total ind</div>
+                                            <div class="channel-item">C3-P3 P300 total ind</div>
+                                            <div class="channel-item">C4-P4 P300 total ind</div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Absolutas por banda -->
+                                    <div class="item" style="margin-left: 0;">
+                                        <div class="item-header sub-item-header" onclick="toggleItem(this)">
+                                            <span class="toggle">▼</span>
+                                            <span class="item-title">📈 Absolutas por banda</span>
+                                            <span class="item-count">16</span>
+                                        </div>
+                                        <div class="item-content">
+                                            <div class="band-header">Delta abs ind (4 canales)</div>
+                                            <div class="channel-item">Fz-Cz P300 Delta abs ind</div>
+                                            <div class="channel-item">Pz-Oz P300 Delta abs ind</div>
+                                            <div class="channel-item">C3-P3 P300 Delta abs ind</div>
+                                            <div class="channel-item">C4-P4 P300 Delta abs ind</div>
+
+                                            <div class="band-header">Theta abs ind (4 canales)</div>
+                                            <div class="channel-item">Fz-Cz P300 Theta abs ind</div>
+                                            <div class="channel-item">Pz-Oz P300 Theta abs ind</div>
+                                            <div class="channel-item">C3-P3 P300 Theta abs ind</div>
+                                            <div class="channel-item">C4-P4 P300 Theta abs ind</div>
+
+                                            <div class="band-header">Alpha abs ind (4 canales)</div>
+                                            <div class="channel-item">Fz-Cz P300 Alpha abs ind</div>
+                                            <div class="channel-item">Pz-Oz P300 Alpha abs ind</div>
+                                            <div class="channel-item">C3-P3 P300 Alpha abs ind</div>
+                                            <div class="channel-item">C4-P4 P300 Alpha abs ind</div>
+
+                                            <div class="band-header">Beta abs ind (4 canales)</div>
+                                            <div class="channel-item">Fz-Cz P300 Beta abs ind</div>
+                                            <div class="channel-item">Pz-Oz P300 Beta abs ind</div>
+                                            <div class="channel-item">C3-P3 P300 Beta abs ind</div>
+                                            <div class="channel-item">C4-P4 P300 Beta abs ind</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Normalizado -->
+                            <div class="item" style="margin-left: 0;">
+                                <div class="item-header sub-item-header" onclick="toggleItem(this)">
+                                    <span class="toggle">▼</span>
+                                    <span class="item-title">🟢 Normalizado</span>
+                                    <span class="item-count">20</span>
+                                </div>
+                                <div class="item-content">
+                                    <!-- Totales -->
+                                    <div class="item" style="margin-left: 0;">
+                                        <div class="item-header sub-item-header" onclick="toggleItem(this)">
+                                            <span class="toggle">▼</span>
+                                            <span class="item-title">📊 Totales</span>
+                                            <span class="item-count">4</span>
+                                        </div>
+                                        <div class="item-content">
+                                            <div class="band-header">Total norm ind (4 canales)</div>
+                                            <div class="channel-item">Fz-Cz P300 total norm ind</div>
+                                            <div class="channel-item">Pz-Oz P300 total norm ind</div>
+                                            <div class="channel-item">C3-P3 P300 total norm ind</div>
+                                            <div class="channel-item">C4-P4 P300 total norm ind</div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Absolutas por banda -->
+                                    <div class="item" style="margin-left: 0;">
+                                        <div class="item-header sub-item-header" onclick="toggleItem(this)">
+                                            <span class="toggle">▼</span>
+                                            <span class="item-title">📈 Absolutas por banda</span>
+                                            <span class="item-count">16</span>
+                                        </div>
+                                        <div class="item-content">
+                                            <div class="band-header">Delta abs norm ind (4 canales)</div>
+                                            <div class="channel-item">Fz-Cz P300 Delta abs norm ind</div>
+                                            <div class="channel-item">Pz-Oz P300 Delta abs norm ind</div>
+                                            <div class="channel-item">C3-P3 P300 Delta abs norm ind</div>
+                                            <div class="channel-item">C4-P4 P300 Delta abs norm ind</div>
+
+                                            <div class="band-header">Theta abs norm ind (4 canales)</div>
+                                            <div class="channel-item">Fz-Cz P300 Theta abs norm ind</div>
+                                            <div class="channel-item">Pz-Oz P300 Theta abs norm ind</div>
+                                            <div class="channel-item">C3-P3 P300 Theta abs norm ind</div>
+                                            <div class="channel-item">C4-P4 P300 Theta abs norm ind</div>
+
+                                            <div class="band-header">Alpha abs norm ind (4 canales)</div>
+                                            <div class="channel-item">Fz-Cz P300 Alpha abs norm ind</div>
+                                            <div class="channel-item">Pz-Oz P300 Alpha abs norm ind</div>
+                                            <div class="channel-item">C3-P3 P300 Alpha abs norm ind</div>
+                                            <div class="channel-item">C4-P4 P300 Alpha abs norm ind</div>
+
+                                            <div class="band-header">Beta abs norm ind (4 canales)</div>
+                                            <div class="channel-item">Fz-Cz P300 Beta abs norm ind</div>
+                                            <div class="channel-item">Pz-Oz P300 Beta abs norm ind</div>
+                                            <div class="channel-item">C3-P3 P300 Beta abs norm ind</div>
+                                            <div class="channel-item">C4-P4 P300 Beta abs norm ind</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    
+    <script>
+        function toggleItem(element) {
+            const item = element.closest('.item');
+            item.classList.toggle('expanded');
+            const toggle = element.querySelector('.toggle');
+            toggle.textContent = item.classList.contains('expanded') ? '▼' : '▶';
+        }
+        
+        // Expandir todos los items por defecto
+        document.addEventListener('DOMContentLoaded', function() {
+            const items = document.querySelectorAll('.item');
+            items.forEach(item => {
+                item.classList.add('expanded');
+                const toggle = item.querySelector('.toggle');
+                toggle.textContent = '▼';
+            });
+        });
+    </script>
+</body>
+</html>
